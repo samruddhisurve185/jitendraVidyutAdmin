@@ -110,6 +110,20 @@ export const MENU_SIDEBAR = [
     path: '/office-users',
     permission: 'view-usermanagement-officeusers',
   },
+  { heading: 'Other Management' },
+
+  {
+    title: 'Authors',
+    icon: UserCircle,
+    path: '/authors',
+    permission: 'view-othermanagement-authors',
+  },
+  {
+    title: 'Blog Categories',
+    icon: Tags,
+    path: '/blog-category',
+    permission: 'view-othermanagement-blogcategories',
+  },
 ];
 
 export const MENU_SIDEBAR_CUSTOM = [

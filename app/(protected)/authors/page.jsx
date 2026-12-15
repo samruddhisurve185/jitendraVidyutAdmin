@@ -7,31 +7,27 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Container } from '@/components/common/container';
+import { PermissionGuard } from '@/components/common/permission-guard';
 import {
   Toolbar,
   ToolbarActions,
   ToolbarHeading,
   ToolbarTitle,
 } from '@/components/common/toolbar';
-import PackageAddForm from '../components/add-form';
-import { PermissionGuard } from '@/components/common/permission-guard';
+import AuthorList from './components/author-list';
 
-// Metadata for SEO
 export const metadata = {
-  title: "Add Package",
-  description: "Manage add package and their information.",
-}
+  title: 'Authors',
+  description: 'Manage authors and their display order',
+};
 
-export default async function page() {
+export default async function Page() {
   return (
-    <PermissionGuard
-      permission="add-generalmanagement-packages"
-      redirectTo="/permission-error"
-    >
+    <PermissionGuard permission="view-othermanagement-authors">
       <Container className="pb-3">
         <Toolbar>
           <ToolbarHeading>
-            <ToolbarTitle>Packages Management</ToolbarTitle>
+            <ToolbarTitle>Authors Management</ToolbarTitle>
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
@@ -39,20 +35,17 @@ export default async function page() {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbLink href="/packages">Packages</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Add</BreadcrumbPage>
+                  <BreadcrumbPage>Authors</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
           </ToolbarHeading>
-          <ToolbarActions></ToolbarActions>
+          <ToolbarActions />
         </Toolbar>
       </Container>
+
       <Container>
-        <PackageAddForm />
+        <AuthorList />
       </Container>
     </PermissionGuard>
   );

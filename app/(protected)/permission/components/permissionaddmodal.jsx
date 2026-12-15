@@ -104,9 +104,7 @@ const form = useForm({
                       <SelectContent>
                         <SelectItem value="Dashboard">Dashboard</SelectItem>
                         <SelectItem value="User Management">User Management</SelectItem>
-                        <SelectItem value="General Management">General Management</SelectItem>
-                        <SelectItem value="Partner Management">Partner Management</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
+                        <SelectItem value="Other Management">Other Management</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

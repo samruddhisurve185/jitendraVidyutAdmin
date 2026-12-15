@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const PermissionSchema =z.object({
-  panelName: z.enum(["User Management", "General Management", "Other","Partner Management","Dashboard"], {
+  panelName: z.enum(["User Management","Other Management","Dashboard"], {
     errorMap: () => ({ message: "Panel is required and must be one of the specified options." }),
   }),
   displayTabName: z

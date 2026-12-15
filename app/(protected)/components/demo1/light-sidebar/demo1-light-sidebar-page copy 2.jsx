@@ -199,7 +199,7 @@ export function Demo1LightSidebarPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                 <Store size={20} color="#fff" style={{ flexShrink: 0 }} />
                 <div style={{ minWidth: 0 }}>
-                  <h3 style={{ color: '#fff', fontSize: 18, fontWeight: 700, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Somewhr — Somewhr to be–always</h3>
+                  <h3 style={{ color: '#fff', fontSize: 18, fontWeight: 700, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Master — Master to be–always</h3>
                   <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 12, margin: '4px 0 0' }}>
                     {appliedFrom && appliedTo ? `${format(new Date(appliedFrom), 'dd MMM yyyy')} – ${format(new Date(appliedTo), 'dd MMM yyyy')}` : `Real-time as of ${format(new Date(), 'dd MMM yyyy, hh:mm a')} IST`}
                   </p>

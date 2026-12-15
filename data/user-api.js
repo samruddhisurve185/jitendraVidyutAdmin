@@ -22,7 +22,6 @@ export const useGetUsers = ({ page = 1, limit = 10, searchQuery = "", statusFilt
         ...(searchQuery ? { search: searchQuery } : {}),
       })
 
-      // Convert Active/Inactive to true/false for API
       if (statusFilters.length > 0) {
         statusFilters.forEach((status) => {
           const apiStatus = status === "active" ? "true" : "false"
