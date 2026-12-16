@@ -412,21 +412,19 @@ const AuthorList = () => {
 
       {/* View Bio Modal */}
       <Dialog open={viewBioModalOpen} onOpenChange={setViewBioModalOpen}>
-      <DialogContent className="sm:max-w-[670px] max-h-[60vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-[670px] max-h-[60vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Author Bio</DialogTitle>
           </DialogHeader>
 
-          <ScrollArea className="h-[60vh]">
-            {currentBio ? (
-              <div
-                className="p-4 bg-gray-50 rounded-lg prose prose-sm max-w-none"
-                dangerouslySetInnerHTML={{ __html: currentBio }}
-              />
-            ) : (
-              <div className="p-4 text-center text-gray-500">Bio Not Found</div>
-            )}
-          </ScrollArea>
+          {currentBio ? (
+            <div
+              className="max-h-[60vh] overflow-y-auto rounded-lg bg-gray-50 p-4"
+              dangerouslySetInnerHTML={{ __html: currentBio }}
+            />
+          ) : (
+            <div className="p-4 text-center text-gray-500">Bio Not Found</div>
+          )}
 
           <DialogFooter>
             <DialogClose asChild>
