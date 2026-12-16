@@ -67,9 +67,9 @@ const AuthorList = () => {
   });
 
   const { hasPermission } = usePermission();
-  const canCreate = hasPermission('add-othermanagement-authors');
-  const canUpdate = hasPermission('update-othermanagement-authors');
-  const canDelete = hasPermission('delete-othermanagement-authors');
+  const canCreate = hasPermission('add-contentmanagement-authors');
+  const canUpdate = hasPermission('update-contentmanagement-authors');
+  const canDelete = hasPermission('delete-contentmanagement-authors');
 
   const deleteMutation = useDeleteAuthor();
 

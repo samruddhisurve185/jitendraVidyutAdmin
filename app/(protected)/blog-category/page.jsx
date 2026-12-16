@@ -1,4 +1,3 @@
-import { othermanagement_BLOGCATEGORIES } from '@/constants/permissions-map';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,7 +24,7 @@ export const metadata = {
 export default async function Page() {
   return (
     <>
-      <PermissionGuard permission={othermanagement_BLOGCATEGORIES.VIEW}>
+      <PermissionGuard permission="view-contentmanagement-blogcategories">
         <Container className="pb-3">
           <Toolbar>
             <ToolbarHeading>

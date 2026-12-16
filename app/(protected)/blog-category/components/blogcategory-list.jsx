@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { othermanagement_BLOGCATEGORIES } from '@/constants/permissions-map';
 import {
   useDeleteBlogCategory,
   useGetBlogCategories,
@@ -69,9 +68,9 @@ const BlogCategoryList = () => {
   });
 
   const { hasPermission } = usePermission();
-  const canCreate = hasPermission(othermanagement_BLOGCATEGORIES.ADD);
-  const canUpdate = hasPermission(othermanagement_BLOGCATEGORIES.UPDATE);
-  const canDelete = hasPermission(othermanagement_BLOGCATEGORIES.DELETE);
+  const canCreate = hasPermission('add-contentmanagement-blogcategories');
+  const canUpdate = hasPermission('update-contentmanagement-blogcategories');
+  const canDelete = hasPermission('delete-contentmanagement-blogcategories');
 
   const deleteMutation = useDeleteBlogCategory();
 

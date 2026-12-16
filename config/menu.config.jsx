@@ -90,7 +90,7 @@ export const MENU_SIDEBAR = [
   //   path: '/dashboard',
   //   permission: 'view-dashboard-dashboard',
   // },
-  // { heading: 'Hyplap Exclusive', rolesAllowed: ['hyplap'] },
+  { heading: 'Hyplap Exclusive', rolesAllowed: ['hyplap'] },
   {
     title: 'Permissions',
     icon: ShieldCheck,
@@ -106,23 +106,45 @@ export const MENU_SIDEBAR = [
   },
   {
     title: 'Office Users',
-    icon: UserCircle,
+    icon: UserCog,
     path: '/office-users',
     permission: 'view-usermanagement-officeusers',
   },
-  { heading: 'Other Management' },
 
+  { heading: 'Content Management' },
   {
     title: 'Authors',
-    icon: UserCircle,
+    icon: UsersRound,
     path: '/authors',
-    permission: 'view-othermanagement-authors',
+    permission: 'view-contentmanagement-authors',
   },
   {
     title: 'Blog Categories',
     icon: Tags,
     path: '/blog-category',
-    permission: 'view-othermanagement-blogcategories',
+    permission: 'view-contentmanagement-blogcategories',
+  },
+  { heading: 'Webisite Management' },
+
+    {
+    title: 'Testimonials',
+    icon: MessageSquare,
+    path: '/testimonials',
+    permission: 'view-websitemanagement-testimonials',
+  },
+
+  { heading: 'Other Management' },
+   {
+    title: 'Career',
+    icon: UserCheck,
+    path: '/careers',
+    permission: 'view-othermanagement-careers',
+  },
+    {
+    title: 'Website Newsletters',
+    icon: Mail,
+    path: '/newsletter',
+    permission: 'view-othermanagement-websitenewsletters',
   },
 ];
 

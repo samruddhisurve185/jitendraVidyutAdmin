@@ -23,7 +23,7 @@ export const metadata = {
 
 export default async function Page() {
   return (
-    <PermissionGuard permission="view-othermanagement-authors">
+    <PermissionGuard permission="view-contentmanagement-authors">
       <Container className="pb-3">
         <Toolbar>
           <ToolbarHeading>
