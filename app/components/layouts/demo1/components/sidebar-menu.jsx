@@ -21,7 +21,6 @@ import { Badge } from '@/components/ui/badge';
 export function SidebarMenu() {
   const { loading } = useAuth();
 
-
   const menuWithBadges = buildMenuForRequests({
     // isBannerFetched,
   });
@@ -36,15 +35,29 @@ export function SidebarMenu() {
     [pathname],
   );
 
+  // const classNames = {
+  //   root: 'lg:ps-1 space-y-3',
+  //   group: 'gap-px',
+  //   label: 'uppercase text-xs font-medium text-muted-foreground/70 pt-2.25 pb-px',
+  //   separator: '',
+  //   item: 'h-8 hover:bg-transparent text-accent-foreground hover:text-primary data-[selected=true]:text-primary data-[selected=true]:bg-muted data-[selected=true]:font-medium',
+  //   sub: '',
+  //   subTrigger:
+  //     'h-8 hover:bg-transparent text-accent-foreground hover:text-primary data-[selected=true]:text-primary data-[selected=true]:bg-muted data-[selected=true]:font-medium',
+  //   subContent: 'py-0',
+  //   indicator: '',
+  // };
+
   const classNames = {
     root: 'lg:ps-1 space-y-3',
     group: 'gap-px',
-    label: 'uppercase text-xs font-medium text-muted-foreground/70 pt-2.25 pb-px',
+    label:
+      'uppercase text-xs font-medium text-muted-foreground/90 pt-2.25 pb-px',
     separator: '',
-    item: 'h-8 hover:bg-transparent text-accent-foreground hover:text-primary data-[selected=true]:text-primary data-[selected=true]:bg-muted data-[selected=true]:font-medium',
+    item: 'h-8 text-white hover:bg-gray-800 hover:text-gray-300 data-[selected=true]:text-gray-300 data-[selected=true]:bg-gray-800 data-[selected=true]:font-medium',
     sub: '',
     subTrigger:
-      'h-8 hover:bg-transparent text-accent-foreground hover:text-primary data-[selected=true]:text-primary data-[selected=true]:bg-muted data-[selected=true]:font-medium',
+      'h-8 text-white hover:bg-gray-800 hover:text-gray-300 data-[selected=true]:text-gray-300 data-[selected=true]:bg-gray-800 data-[selected=true]:font-medium',
     subContent: 'py-0',
     indicator: '',
   };
@@ -199,10 +212,7 @@ export function SidebarMenu() {
   };
 
   const buildMenuItemChildDisabled = (item, index, level = 0) => (
-    <AccordionMenuItem
-      key={index}
-      value={`disabled-child-${level}-${index}`}
-    >
+    <AccordionMenuItem key={index} value={`disabled-child-${level}-${index}`}>
       <span data-slot="accordion-menu-title">{item.title}</span>
       {item.disabled && (
         <Badge variant="secondary" size="sm" className="ms-auto me-[-10px]">
@@ -215,7 +225,7 @@ export function SidebarMenu() {
   const menuToRender = loading ? menuWithBadges : filteredMenu;
 
   return (
-    <div className="kt-scrollable-y-hover flex grow shrink-0 py-5 px-5 lg:max-h-[calc(100vh-5.5rem)]">
+    <div className="kt-scrollable-y-hover flex grow shrink-0 py-5 px-5 lg:max-h-[calc(100vh-5.5rem)] bg-[#0d0d0d]">
       <AccordionMenu
         selectedValue={pathname}
         matchPath={matchPath}

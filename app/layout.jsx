@@ -20,11 +20,11 @@ const poppins = Poppins({
 
 export const metadata = {
   title: {
-    template: '%s | King',
-    default: 'King',
+    template: '%s | Master',
+    default: 'Master',
   },
   description:
-    'King also empowers studios and freelancers by onboarding them to connect directly with customers.',
+    'Master also empowers studios and freelancers by onboarding them to connect directly with customers.',
   icons: {
     // icon: '/media/brand-logos/Icon_for_dark_bg.png',
   },

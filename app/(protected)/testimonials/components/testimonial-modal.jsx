@@ -12,6 +12,8 @@ import { Image, Pencil, Star, X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { createImageAlt } from '@/lib/helpers';
+import { resolveFileUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -47,13 +49,11 @@ import { TestimonialSchema } from '../schemas/testimonialSchema';
 const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
   const [imagePreview, setImagePreview] = useState(null);
   const [hoveredStar, setHoveredStar] = useState(0);
+  const [isImageAltEdited, setIsImageAltEdited] = useState(false);
   const isEditMode = mode === 'edit';
   const createMutation = useCreateTestimonial();
   const updateMutation = useUpdateTestimonial();
   const isLoading = createMutation.isPending || updateMutation.isPending;
-  const baseURL =
-    process.env.NEXT_PUBLIC_API_URL?.replace('/admin', '') ||
-    'http://localhost:8000';
 
   const form = useForm({
     resolver: zodResolver(TestimonialSchema),
@@ -76,6 +76,8 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
     if (!open) return;
 
     if (isEditMode && testimonial) {
+      const defaultAlt = createImageAlt(testimonial.name || '');
+      const existingAlt = testimonial.profileImageAlt || '';
       form.reset({
         name: testimonial.name || '',
         rating: Number(testimonial.rating) || 0,
@@ -90,21 +92,18 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
         category: testimonial.isGeneral ? 'general' : 'service',
         comment: testimonial.comment || '',
         profileImage: null,
-        imageAlt: testimonial.profileImageAlt || '',
+        imageAlt: existingAlt || defaultAlt,
         removeImage: false,
       });
+      setIsImageAltEdited(
+        Boolean(existingAlt.trim() && existingAlt.trim() !== defaultAlt),
+      );
 
       const profileImage =
         typeof testimonial.profileImage === 'string'
           ? testimonial.profileImage
           : '';
-      setImagePreview(
-        profileImage
-          ? profileImage.startsWith('http')
-            ? profileImage
-            : `${baseURL}/${profileImage}`
-          : null,
-      );
+      setImagePreview(resolveFileUrl(profileImage) || null);
     } else {
       form.reset({
         name: '',
@@ -119,11 +118,12 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
         removeImage: false,
       });
       setImagePreview(null);
+      setIsImageAltEdited(false);
     }
 
     setHoveredStar(0);
     form.clearErrors();
-  }, [open, testimonial, isEditMode, form, baseURL]);
+  }, [open, testimonial, isEditMode, form]);
 
   const handleImageUpload = () => {
     const input = document.createElement('input');
@@ -166,7 +166,6 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
       shouldValidate: true,
       shouldDirty: true,
     });
-    form.setValue('imageAlt', '', { shouldValidate: true, shouldDirty: true });
     form.setValue('removeImage', true, { shouldValidate: true });
   };
 
@@ -297,6 +296,17 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
                             <Input
                               placeholder="Enter name"
                               {...field}
+                              onChange={(e) => {
+                                const nextName = e.target.value;
+                                field.onChange(nextName);
+                                if (!isImageAltEdited) {
+                                  form.setValue(
+                                    'imageAlt',
+                                    createImageAlt(nextName),
+                                    { shouldValidate: true },
+                                  );
+                                }
+                              }}
                               disabled={isLoading}
                             />
                           </FormControl>
@@ -411,6 +421,10 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
                       <Input
                         placeholder="Enter image alt text"
                         {...field}
+                        onChange={(e) => {
+                          setIsImageAltEdited(e.target.value.trim() !== '');
+                          field.onChange(e.target.value);
+                        }}
                         disabled={isLoading}
                       />
                     </FormControl>

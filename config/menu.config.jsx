@@ -8,6 +8,7 @@ import {
   BookOpenText,
   Briefcase,
   Building,
+  Building2,
   CalendarCheck,
   Captions,
   CheckCircle,
@@ -73,6 +74,13 @@ export const MENU_SIDEBAR = [
     path: '/permission',
     rolesAllowed: ['hyplap'],
   },
+  {
+    title: 'Seo Pages',
+    icon: TrendingUp,
+    path: '/seo-pages',
+    rolesAllowed: ['hyplap'],
+  },
+
   { heading: 'User Management' },
   {
     title: 'Roles',
@@ -117,7 +125,40 @@ export const MENU_SIDEBAR = [
     permission: 'view-contentmanagement-faqs',
   },
 
-  { heading: 'Webisite Management' },
+  { heading: 'Website Management' },
+  {
+    title: 'Service Catalog',
+    icon: Tags,
+    children: [
+      {
+        title: 'Service Category',
+        path: '/service-category',
+        permission: 'view-websitemanagement-servicecategories',
+      },
+      {
+        title: 'Service Subcategory',
+        path: '/service-subcategory',
+        permission: 'view-websitemanagement-servicesubcategories',
+      },
+      // {
+      //   title: 'Services',
+      //   path: '/services',
+      //   permission: 'view-websitemanagement-services',
+      // },
+    ],
+  },
+  {
+    title: 'Industries',
+    icon: Building2,
+    path: '/industries',
+    permission: 'view-websitemanagement-industries',
+  },
+  {
+    title: 'Case Studies',
+    icon: BookOpenText,
+    path: '/casestudies',
+    permission: 'view-websitemanagement-casestudies',
+  },
   {
     title: 'Testimonials',
     icon: MessageSquare,
@@ -131,6 +172,12 @@ export const MENU_SIDEBAR = [
     permission: 'view-websitemanagement-partnerships',
   },
   {
+    title: 'Team Members',
+    icon: Users,
+    path: '/team-members',
+    permission: 'view-websitemanagement-teammembers',
+  },
+  {
     title: 'Gallery Center',
     icon: ImagesIcon,
     children: [
@@ -139,29 +186,18 @@ export const MENU_SIDEBAR = [
         path: '/gallery-category',
         permission: 'view-websitemanagement-gallerycategories',
       },
-      // {
-      //   title: 'Galleries',
-      //   path: '/universities',
-      //   permission: 'view-websitemanagement-universities',
-      // },
+      {
+        title: 'Galleries',
+        path: '/galleries',
+        permission: 'view-websitemanagement-galleries',
+      },
     ],
   },
-
   {
-    title: 'Service Catalog',
-    icon: Tags,
-    children: [
-      {
-        title: 'Service Category',
-        path: '/service-category',
-        permission: 'view-websitemanagement-servicecategories',
-      },
-      // {
-      //   title: 'Services',
-      //   path: '/services',
-      //   permission: 'view-websitemanagement-services',
-      // },
-    ],
+    title: 'Company Documents',
+    icon: FileText,
+    path: '/documents',
+    permission: 'view-websitemanagement-companydocuments',
   },
 
   { heading: 'Other Management' },
@@ -170,6 +206,12 @@ export const MENU_SIDEBAR = [
     icon: UserCheck,
     path: '/careers',
     permission: 'view-othermanagement-careers',
+  },
+  {
+    title: 'Website Enquiries',
+    icon: MessageSquare,
+    path: '/website-enquiries',
+    permission: 'view-othermanagement-websiteenquiries',
   },
   {
     title: 'Website Newsletters',

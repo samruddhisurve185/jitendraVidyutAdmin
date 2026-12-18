@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { useTheme } from 'next-themes';
+import { resolveFileUrl } from '@/lib/upload';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -24,10 +24,7 @@ export function UserDropdownMenu({ trigger }) {
 
   const imageSrc =
     !imageError && user?.profileImage
-      ? // Ensure leading slash and avoid undefined
-        `${process.env.NEXT_PUBLIC_BASE_PATH || ''}${user.profileImage}`.startsWith('/')
-        ? `${process.env.NEXT_PUBLIC_BASE_PATH || ''}${user.profileImage}`
-        : `/${user.profileImage}`
+      ? resolveFileUrl(user.profileImage)
       : '';
 
   const userLogout = async () => {
@@ -41,7 +38,7 @@ export function UserDropdownMenu({ trigger }) {
         <div className="flex items-center justify-between p-2">
           <div className="flex items-center gap-2 w-full">
             {imageSrc ? (
-              <Image
+              <img
                 src={imageSrc}
                 alt={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`}
                 width={36}

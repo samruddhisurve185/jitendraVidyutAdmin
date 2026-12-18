@@ -275,7 +275,7 @@ export default function ResetPasswordPage() {
     <div className="relative min-h-screen w-screen overflow-hidden">
       {/* Desktop Split Background */}
       <div className="absolute inset-0 hidden lg:flex">
-        <div className="relative w-1/2 h-full">
+        {/* <div className="relative w-1/2 h-full">
           <Image
             src="/media/signin/hero1.webp"
             alt="Wellness workout"
@@ -292,11 +292,11 @@ export default function ResetPasswordPage() {
             className="object-cover"
             priority
           />
-        </div>
+        </div> */}
       </div>
 
       {/* Mobile Background */}
-      <div className="absolute inset-0 lg:hidden">
+      {/* <div className="absolute inset-0 lg:hidden">
         <Image
           src="/media/signin/hero1.webp"
           alt="Wellness"
@@ -304,7 +304,7 @@ export default function ResetPasswordPage() {
           className="object-cover brightness-50"
           priority
         />
-      </div>
+      </div> */}
 
       <div className="absolute inset-0 bg-black/70" />
 

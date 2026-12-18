@@ -2,31 +2,12 @@
 
 import { RiCheckboxCircleFill, RiErrorWarningFill } from '@remixicon/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { createImageAlt } from '@/lib/helpers';
 import { axiosInstance } from '@/lib/utils';
+import { uploadFile } from '@/lib/upload';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
-
-const uploadImage = async (file, folder) => {
-  if (!file) return '';
-
-  const response = await axiosInstance.post('/get-presigned-url', {
-    fileName: file.name,
-    fileType: file.type,
-    folder,
-  });
-
-  const { presignedUrl, key } = response.data;
-
-  await axios.put(presignedUrl, file, {
-    headers: {
-      'Content-Type': file.type,
-    },
-  });
-
-  return key;
-};
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message ||
@@ -61,7 +42,7 @@ export const useCreateAuthor = () => {
   return useMutation({
     mutationKey: ['createAuthor'],
     mutationFn: async (authorData) => {
-      const imageKey = await uploadImage(authorData.image, 'authors');
+      const imageKey = await uploadFile(authorData.image, 'master/authors');
 
       const response = await axiosInstance.post('/author/add', {
         salutation: authorData.salutation || '',
@@ -69,7 +50,7 @@ export const useCreateAuthor = () => {
         bio: authorData.bio || '',
         designation: authorData.designation || '',
         imageKey,
-        imageAlt: authorData.imageAlt || '',
+        imageAlt: createImageAlt(authorData.imageAlt, authorData.name),
       });
 
       return response.data;
@@ -81,7 +62,7 @@ export const useCreateAuthor = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>Author added successfully!</AlertTitle>
+            <AlertTitle>Added Successfully!</AlertTitle>
           </Alert>
         ),
         { position: TOASTER_POSITION },
@@ -112,7 +93,7 @@ export const useUpdateAuthor = () => {
   return useMutation({
     mutationKey: ['updateAuthor'],
     mutationFn: async (authorData) => {
-      const imageKey = await uploadImage(authorData.image, 'authors');
+      const imageKey = await uploadFile(authorData.image, 'master/authors');
 
       const response = await axiosInstance.post('/author/update', {
         id: authorData.id,
@@ -121,7 +102,7 @@ export const useUpdateAuthor = () => {
         bio: authorData.bio || '',
         designation: authorData.designation || '',
         imageKey,
-        imageAlt: authorData.imageAlt || '',
+        imageAlt: createImageAlt(authorData.imageAlt, authorData.name),
         removeImage: authorData.removeImage === 'true',
       });
 
@@ -134,7 +115,7 @@ export const useUpdateAuthor = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>Author updated successfully!</AlertTitle>
+            <AlertTitle>Updated Successfully!</AlertTitle>
           </Alert>
         ),
         { position: TOASTER_POSITION },
@@ -177,7 +158,7 @@ export const useDeleteAuthor = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>Author deleted successfully!</AlertTitle>
+            <AlertTitle>Deleted Successfully!</AlertTitle>
           </Alert>
         ),
         { position: TOASTER_POSITION },

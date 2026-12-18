@@ -33,6 +33,7 @@ const GalleryCategoryFormModal = ({
   open,
   resetFilters,
   onClose,
+  onSuccess,
   category,
   mode = 'add',
 }) => {
@@ -79,15 +80,17 @@ const GalleryCategoryFormModal = ({
 
   const handleSubmit = async (values) => {
     try {
+      let result;
       if (isEditMode) {
-        await updateMutation.mutateAsync({
+        result = await updateMutation.mutateAsync({
           id: category._id,
           ...values,
         });
       } else {
-        await createMutation.mutateAsync(values);
+        result = await createMutation.mutateAsync(values);
       }
-      resetFilters();
+      resetFilters?.();
+      onSuccess?.(result?.data);
       onClose();
     } catch (error) {
       console.error('Operation failed:', error);

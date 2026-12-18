@@ -5,13 +5,15 @@ import { FILE_MESSAGES, FILE_SIZES } from '@/constants/fileConstants';
 import {
   useCreateServiceCategory,
   useUpdateServiceCategory,
-} from '@/data/service-category';
+} from '@/data/service-category-api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RiErrorWarningFill } from '@remixicon/react';
 import { Image, Pencil, X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { createImageAlt } from '@/lib/helpers';
+import { resolveFileUrl } from '@/lib/upload';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -46,10 +48,12 @@ const ServiceCategoryFormModal = ({
   open,
   resetFilters,
   onClose,
+  onSuccess,
   category,
   mode = 'add',
 }) => {
   const [imagePreview, setImagePreview] = useState(null);
+  const [isImageAltEdited, setIsImageAltEdited] = useState(false);
   const isEditMode = mode === 'edit';
   const createMutation = useCreateServiceCategory();
   const updateMutation = useUpdateServiceCategory();
@@ -71,9 +75,11 @@ const ServiceCategoryFormModal = ({
   useEffect(() => {
     if (open) {
       if (isEditMode && category) {
+        const defaultAlt = createImageAlt(category.name || '');
+        const existingAlt = category.imageAlt || '';
         form.reset({
           name: category.name || '',
-          imageAlt: category.imageAlt || '',
+          imageAlt: existingAlt || defaultAlt,
           sequence: String(category.sequence ?? 1),
           image: null,
           removeImage: false,
@@ -82,7 +88,10 @@ const ServiceCategoryFormModal = ({
               ? 'active'
               : 'inactive',
         });
-        setImagePreview(category.image || null);
+        setImagePreview(resolveFileUrl(category.image) || null);
+        setIsImageAltEdited(
+          Boolean(existingAlt.trim() && existingAlt.trim() !== defaultAlt),
+        );
       } else {
         form.reset({
           name: '',
@@ -93,6 +102,7 @@ const ServiceCategoryFormModal = ({
           removeImage: false,
         });
         setImagePreview(null);
+        setIsImageAltEdited(false);
       }
       form.clearErrors();
     }
@@ -142,15 +152,17 @@ const ServiceCategoryFormModal = ({
 
   const handleSubmit = async (values) => {
     try {
+      let result;
       if (isEditMode) {
-        await updateMutation.mutateAsync({
+        result = await updateMutation.mutateAsync({
           id: category._id,
           ...values,
         });
       } else {
-        await createMutation.mutateAsync(values);
+        result = await createMutation.mutateAsync(values);
       }
-      resetFilters();
+      resetFilters?.();
+      onSuccess?.(result?.data);
       onClose();
     } catch (error) {
       console.error('Operation failed:', error);
@@ -253,6 +265,15 @@ const ServiceCategoryFormModal = ({
                         <Input
                           placeholder="Enter Category Name"
                           {...field}
+                          onChange={(e) => {
+                            const nextName = e.target.value;
+                            field.onChange(nextName);
+                            if (!isImageAltEdited) {
+                              form.setValue('imageAlt', createImageAlt(nextName), {
+                                shouldValidate: true,
+                              });
+                            }
+                          }}
                           disabled={isLoading}
                         />
                       </FormControl>
@@ -296,6 +317,10 @@ const ServiceCategoryFormModal = ({
                         <Input
                           placeholder="Describe the category image"
                           {...field}
+                          onChange={(e) => {
+                            setIsImageAltEdited(e.target.value.trim() !== '');
+                            field.onChange(e.target.value);
+                          }}
                           disabled={isLoading}
                         />
                       </FormControl>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDeletePartneship, useGetPartneship } from '@/data/partnership-api';
+import { resolveFileUrl } from '@/lib/upload';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import {
   Filter,
@@ -68,10 +69,6 @@ const PartnershipList = () => {
   });
 
   const deleteMutation = useDeletePartneship();
-
-  const baseURL =
-    process.env.NEXT_PUBLIC_API_URL?.replace('/admin', '') ||
-    'http://localhost:8000';
 
   // ── Handlers ──────────────────────────────────────────────
   const handleOpenAddModal = () => {
@@ -155,11 +152,7 @@ const PartnershipList = () => {
           <Avatar className="h-10 w-10 rounded-lg">
             <AvatarImage
               style={{ objectFit: 'cover' }}
-              src={
-                row.original.image?.startsWith('http')
-                  ? row.original.image
-                  : `${baseURL}/${row.original.image}`
-              }
+              src={resolveFileUrl(row.original.image) || undefined}
               alt={row.original.name}
               className="rounded-lg"
             />

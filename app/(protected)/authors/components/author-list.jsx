@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDeleteAuthor, useGetAuthors } from '@/data/author-api';
+import { resolveFileUrl } from '@/lib/upload';
 import { RiErrorWarningFill } from '@remixicon/react';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import {
@@ -144,7 +145,7 @@ const AuthorList = () => {
             <Avatar className="h-10 w-10 rounded-lg">
               <AvatarImage
                 style={{ objectFit: 'cover' }}
-                src={row.original.image || undefined}
+                src={resolveFileUrl(row.original.image) || undefined}
                 alt={row.original.imageAlt || row.original.name}
                 className="rounded-lg"
               />

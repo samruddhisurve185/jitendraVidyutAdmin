@@ -173,7 +173,7 @@ export default function Page() {
                 {/* <div className="flex justify-center mb-2">
                   <Image
                     src="/media/Logo/kingLogo.jpeg"
-                    alt="King Logo"
+                    alt="Master Logo"
                     width={120}
                     height={50}
                     priority={true}
@@ -234,12 +234,6 @@ export default function Page() {
                         <FormLabel className="text-white/70">
                           Password
                         </FormLabel>
-                        <Link
-                          href="/reset-password"
-                          className="text-sm font-semibold text-[#ffddad]"
-                        >
-                          Forgot Password?
-                        </Link>
                       </div>
                       <div className="relative">
                         <Input
@@ -263,6 +257,16 @@ export default function Page() {
                         </Button>
                       </div>
                       <FormMessage />
+
+                      {/* Forgot Password - BELOW input, RIGHT aligned */}
+                      <div className="flex justify-end  mt-0.5">
+                        <Link
+                          href="/reset-password"
+                          className="text-sm font-medium text-white"
+                        >
+                          Forgot Password?
+                        </Link>
+                      </div>
                     </FormItem>
                   )}
                 />

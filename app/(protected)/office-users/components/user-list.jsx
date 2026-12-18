@@ -19,6 +19,7 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { resolveFileUrl } from '@/lib/upload';
 import { usePermission } from '@/hooks/use-permission';
 import { useAuth } from '@/providers/auth-provider';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -188,7 +189,7 @@ const UserList = () => {
           <Avatar className="h-10 w-10 rounded-lg">
             <AvatarImage
               style={{ objectFit: 'cover' }}
-              src={row.original.profileImage || ''}
+              src={resolveFileUrl(row.original.profileImage) || undefined}
               alt={`${row.original.fullName}'s profile`}
               className="rounded-lg"
             />

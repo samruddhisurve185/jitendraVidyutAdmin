@@ -57,7 +57,8 @@ export const useGetGalleryCategories = ({
       return data;
     },
     retry: 1,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 
 export const useCreateGalleryCategory = () => {
@@ -73,7 +74,7 @@ export const useCreateGalleryCategory = () => {
       return data;
     },
     onSuccess: () => {
-      showSuccess('Gallery category added successfully!');
+      showSuccess('Added Successfully!');
       queryClient.invalidateQueries({ queryKey: ['gallerycategories'] });
     },
     onError: (error) => showError(error, 'Failed to add gallery category'),
@@ -94,7 +95,7 @@ export const useUpdateGalleryCategory = () => {
       return data;
     },
     onSuccess: () => {
-      showSuccess('Gallery category updated successfully!');
+      showSuccess('Updated Successfully!');
       queryClient.invalidateQueries({ queryKey: ['gallerycategories'] });
     },
     onError: (error) => showError(error, 'Failed to update gallery category'),
@@ -113,9 +114,10 @@ export const useDeleteGalleryCategory = () => {
       return data;
     },
     onSuccess: () => {
-      showSuccess('Gallery category deleted successfully!');
+      showSuccess('Deleted Successfully!');
       queryClient.invalidateQueries({ queryKey: ['gallerycategories'] });
     },
     onError: (error) => showError(error, 'Failed to delete gallery category'),
   });
 };
+

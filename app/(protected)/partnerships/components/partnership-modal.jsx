@@ -12,6 +12,8 @@ import { Image, Pencil, X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { createImageAlt } from '@/lib/helpers';
+import { resolveFileUrl } from '@/lib/upload';
 import { usePermission } from '@/hooks/use-permission';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -51,6 +53,7 @@ const PartnershipFormModal = ({
   mode = 'add',
 }) => {
   const [imagePreview, setImagePreview] = useState(null);
+  const [isImageAltEdited, setIsImageAltEdited] = useState(false);
   const isEditMode = mode === 'edit';
   const createMutation = useCreatePartneship();
   const updateMutation = useUpdatePartneship();
@@ -79,25 +82,22 @@ const PartnershipFormModal = ({
 
   useEffect(() => {
     if (open) {
-      const baseURL =
-        process.env.NEXT_PUBLIC_API_URL?.replace('/admin', '') ||
-        'http://localhost:8000';
-
       if (isEditMode && category) {
+        const defaultAlt = createImageAlt(category.name || '');
+        const existingAlt = category.imageAlt || '';
         form.reset({
           name: category.name || '',
           type: category.type || 'partner',
           sequence: category.sequence || '',
           image: null,
           removeImage: false,
-          imageAlt: category.imageAlt,
+          imageAlt: existingAlt || defaultAlt,
         });
+        setIsImageAltEdited(
+          Boolean(existingAlt.trim() && existingAlt.trim() !== defaultAlt),
+        );
         if (category.image && category.image !== '') {
-          setImagePreview(
-            category.image.startsWith('http')
-              ? category.image
-              : `${baseURL}/${category.image}`,
-          );
+          setImagePreview(resolveFileUrl(category.image));
         } else {
           setImagePreview(null);
         }
@@ -111,6 +111,7 @@ const PartnershipFormModal = ({
           removeImage: false,
         });
         setImagePreview(null);
+        setIsImageAltEdited(false);
       }
       form.clearErrors();
     }
@@ -325,6 +326,15 @@ const PartnershipFormModal = ({
                         <Input
                           placeholder="Enter Partnership Name"
                           {...field}
+                          onChange={(e) => {
+                            const nextName = e.target.value;
+                            field.onChange(nextName);
+                            if (!isImageAltEdited) {
+                              form.setValue('imageAlt', createImageAlt(nextName), {
+                                shouldValidate: true,
+                              });
+                            }
+                          }}
                           disabled={isLoading}
                         />
                       </FormControl>
@@ -377,6 +387,10 @@ const PartnershipFormModal = ({
                         <Input
                           placeholder="Enter Image Alt"
                           {...field}
+                          onChange={(e) => {
+                            setIsImageAltEdited(e.target.value.trim() !== '');
+                            field.onChange(e.target.value);
+                          }}
                           disabled={isLoading}
                         />
                       </FormControl>

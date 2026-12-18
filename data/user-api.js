@@ -3,8 +3,8 @@ import { TOASTER_POSITION } from "@/config/settings.config"
 import { axiosInstance } from "@/lib/utils"
 import { RiCheckboxCircleFill, RiErrorWarningFill } from "@remixicon/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import axios from "axios"
 import { toast } from "sonner"
+import { uploadFile } from "@/lib/upload"
 
 /**
  * Hook to fetch Users with pagination, search, and filters
@@ -76,26 +76,7 @@ export const useCreateUser = () => {
     mutationKey: ["createUser"],
     mutationFn: async (userData) => {
 
-      let imageKey = '';
-
-      if (userData.profileImage) {
-        const file = userData.profileImage;
-        const response = await axiosInstance.post('/get-presigned-url', {
-          fileName: file.name,
-          fileType: file.type,
-          folder: 'officeuser',
-        });
-
-        const { presignedUrl, key } = response.data;
-
-        await axios.put(presignedUrl, file, {
-          headers: {
-            'Content-Type': file.type,
-          },
-        });
-
-        imageKey = key;
-      }
+      const imageKey = await uploadFile(userData.profileImage, 'master/officeusers');
 
       const formData = {
         firstName: userData.firstName,
@@ -123,7 +104,7 @@ export const useCreateUser = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>User Added Successfully!</AlertTitle>
+            <AlertTitle>Added Successfully!</AlertTitle>
           </Alert>
         ),
         { position: TOASTER_POSITION },
@@ -159,26 +140,7 @@ export const useUpdateUser = () => {
     mutationKey: ["updateUser"],
     mutationFn: async (userData) => {
 
-      let imageKey = '';
-
-      if (userData.profileImage) {
-        const file = userData.profileImage;
-        const response = await axiosInstance.post('/get-presigned-url', {
-          fileName: file.name,
-          fileType: file.type,
-          folder: 'officeuser',
-        });
-
-        const { presignedUrl, key } = response.data;
-
-        await axios.put(presignedUrl, file, {
-          headers: {
-            'Content-Type': file.type,
-          },
-        });
-
-        imageKey = key;
-      }
+      const imageKey = await uploadFile(userData.profileImage, 'master/officeusers');
 
       const formData = {
         id: userData.id,
@@ -201,7 +163,6 @@ export const useUpdateUser = () => {
           "Content-Type": "application/json",
         },
       });
-      console.log("User updated successfully:", response.data);
       return response.data;
     },
     onSuccess: () => {
@@ -211,7 +172,7 @@ export const useUpdateUser = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>User Updated Successfully!</AlertTitle>
+            <AlertTitle>Updated Successfully!</AlertTitle>
           </Alert>
         ),
         { position: TOASTER_POSITION },
@@ -256,7 +217,7 @@ export const useDeleteUser = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>User Deleted Successfully!</AlertTitle>
+            <AlertTitle>Deleted Successfully!</AlertTitle>
           </Alert>
         ),
         { position: TOASTER_POSITION },

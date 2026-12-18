@@ -1,57 +1,32 @@
 import { RiCheckboxCircleFill, RiErrorWarningFill } from '@remixicon/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { createImageAlt } from '@/lib/helpers';
 import { axiosInstance } from '@/lib/utils';
+import { uploadFile } from '@/lib/upload';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 
-const showMutationToast = (message, isError = false) => {
+
+const showSuccess = (message) => {
   toast.custom(
     () => (
-      <Alert
-        variant="mono"
-        icon={isError ? 'error' : 'success'}
-        className="w-80"
-      >
+      <Alert variant="mono" icon="success" className="w-80">
         <AlertIcon>
-          {isError ? <RiErrorWarningFill /> : <RiCheckboxCircleFill />}
+          <RiCheckboxCircleFill />
         </AlertIcon>
         <AlertTitle>{message}</AlertTitle>
       </Alert>
     ),
-    {
-      position: TOASTER_POSITION,
-      ...(isError && { duration: 5000 }),
-    },
+    { position: TOASTER_POSITION },
   );
 };
 
-const uploadTestimonialImage = async (file) => {
-  if (!file) return '';
-
-  const { data } = await axiosInstance.post('/get-presigned-url', {
-    fileName: file.name,
-    fileType: file.type,
-    folder: 'testimonial',
-  });
-  const { presignedUrl, key } = data;
-
-  if (!presignedUrl || !key) {
-    throw new Error('Unable to prepare testimonial image upload');
-  }
-
-  await axios.put(presignedUrl, file, {
-    headers: { 'Content-Type': file.type },
-  });
-
-  return key;
-};
 
 const createTestimonialPayload = async (testimonialData, id) => {
   const imageKey =
     typeof File !== 'undefined' && testimonialData.profileImage instanceof File
-      ? await uploadTestimonialImage(testimonialData.profileImage)
+      ? await uploadFile(testimonialData.profileImage, 'master/testimonials')
       : '';
 
   return {
@@ -65,7 +40,10 @@ const createTestimonialPayload = async (testimonialData, id) => {
     isGeneral: testimonialData.category === 'general',
     serviceId: null,
     imageKey,
-    profileImageAlt: testimonialData.imageAlt || '',
+    profileImageAlt: createImageAlt(
+      testimonialData.imageAlt,
+      testimonialData.name,
+    ),
     ...(id && { removeImage: Boolean(testimonialData.removeImage) }),
   };
 };
@@ -115,14 +93,14 @@ export const useCreateTestimonial = () => {
       return response.data;
     },
     onSuccess: () => {
-      showMutationToast('Testimonial added successfully!');
+      showSuccess('Added Successfully!');
       queryClient.invalidateQueries({ queryKey: ['testimonials'] });
     },
     onError: (error) => {
       showMutationToast(
         error.response?.data?.message ||
-          error.message ||
-          'Failed to add testimonial',
+        error.message ||
+        'Failed to add testimonial',
         true,
       );
     },
@@ -149,14 +127,14 @@ export const useUpdateTestimonial = () => {
       return response.data;
     },
     onSuccess: () => {
-      showMutationToast('Testimonial updated successfully!');
+      showSuccess('Added Successfully!');
       queryClient.invalidateQueries({ queryKey: ['testimonials'] });
     },
     onError: (error) => {
       showMutationToast(
         error.response?.data?.message ||
-          error.message ||
-          'Failed to update testimonial',
+        error.message ||
+        'Failed to update testimonial',
         true,
       );
     },
@@ -175,14 +153,14 @@ export const useDeleteTestimonial = () => {
       return response.data;
     },
     onSuccess: () => {
-      showMutationToast('Testimonial deleted successfully!');
+      showSuccess('Deleted Successfully!');
       queryClient.invalidateQueries({ queryKey: ['testimonials'] });
     },
     onError: (error) => {
       showMutationToast(
         error.response?.data?.message ||
-          error.message ||
-          'Failed to delete testimonial',
+        error.message ||
+        'Failed to delete testimonial',
         true,
       );
     },

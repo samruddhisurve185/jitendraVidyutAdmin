@@ -5,6 +5,7 @@ import {
   useDeleteTestimonial,
   useGetTestimonials,
 } from '@/data/testimonial-api';
+import { resolveFileUrl } from '@/lib/upload';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import {
   Eye,
@@ -83,9 +84,6 @@ const TestimonialList = () => {
     statusFilters: selectedStatuses,
   });
   const deleteMutation = useDeleteTestimonial();
-  const baseURL =
-    process.env.NEXT_PUBLIC_API_URL?.replace('/admin', '') ||
-    'http://localhost:8000';
 
   // ── Handlers ──────────────────────────────────────────────
   const handleOpenAddModal = () => {
@@ -198,12 +196,7 @@ const TestimonialList = () => {
         size: 80,
         cell: ({ row }) => {
           const image = row.original.profileImage;
-          const imageSrc =
-            typeof image === 'string'
-              ? image.startsWith('http')
-                ? image
-                : `${baseURL}/${image}`
-              : undefined;
+          const imageSrc = resolveFileUrl(image) || undefined;
 
           return (
             <Avatar className="h-12 w-12 rounded-lg">

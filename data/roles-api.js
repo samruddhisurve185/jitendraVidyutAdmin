@@ -143,7 +143,7 @@ export const useUpdateRole = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>{data?.message || 'Role Updated Successfully'}</AlertTitle>
+            <AlertTitle>{data?.message || 'Updated Successfully'}</AlertTitle>
           </Alert>
         ),
         {

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useDeleteServiceCategory,
   useGetServiceCategories,
-} from '@/data/service-category';
+} from '@/data/service-category-api';
+import { resolveFileUrl } from '@/lib/upload';
 import { RiErrorWarningFill } from '@remixicon/react';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import {
@@ -149,7 +150,7 @@ const ServiceCategoryList = () => {
             <Avatar className="h-10 w-10 rounded-lg">
               <AvatarImage
                 style={{ objectFit: 'cover' }}
-                src={row.original.image || undefined}
+                src={resolveFileUrl(row.original.image) || undefined}
                 alt={row.original.name}
                 className="rounded-lg"
               />
@@ -174,20 +175,6 @@ const ServiceCategoryList = () => {
         ),
         meta: {
           skeleton: <Skeleton className="h-4 w-48" />,
-          cellClassName: 'border-r',
-        },
-      },
-      {
-        accessorKey: 'imageAlt',
-        header: 'Image Alt',
-        size: 200,
-        cell: ({ row }) => (
-          <span className="text-sm text-muted-foreground break-all">
-            {row.original.imageAlt || '-'}
-          </span>
-        ),
-        meta: {
-          skeleton: <Skeleton className="h-4 w-32" />,
           cellClassName: 'border-r',
         },
       },

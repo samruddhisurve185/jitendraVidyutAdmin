@@ -1,9 +1,10 @@
 import { RiCheckboxCircleFill, RiErrorWarningFill } from '@remixicon/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { createImageAlt } from '@/lib/helpers';
 import { axiosInstance } from '@/lib/utils';
+import { uploadFile } from '@/lib/upload';
 import {
   Alert,
   AlertDescription,
@@ -47,30 +48,16 @@ export const useCreatePartneship = () => {
 
   return useMutation({
     mutationFn: async (categoryData) => {
-      const formData = {
+      const imageKey = await uploadFile(categoryData.image, 'master/partnerships');
+      const payload = {
         name: categoryData.name,
         type: categoryData.type,
         sequence: categoryData.sequence,
-        imageAlt: categoryData.imageAlt,
+        imageAlt: createImageAlt(categoryData.imageAlt, categoryData.name),
+        imageKey,
       };
 
-      const payload = new FormData();
-
-      // Send each field individually instead of JSON string
-      payload.append('name', formData.name);
-      payload.append('type', formData.type);
-      payload.append('imageAlt', formData.imageAlt || '');
-      payload.append('sequence', formData.sequence);
-
-      if (categoryData.image) {
-        payload.append('image', categoryData.image);
-      }
-
-      const response = await axiosInstance.post('/partnership/add', payload, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const response = await axiosInstance.post('/partnership/add', payload);
 
       return response.data;
     },
@@ -111,39 +98,23 @@ export const useUpdatePartneship = () => {
 
   return useMutation({
     mutationFn: async (categoryData) => {
-      // const formData = {
-      //   id: categoryData.id,
-      //   name: categoryData.name,
-      //   sequence: categoryData.sequence,
-      //   imageAlt: categoryData.imageAlt,
-      //   imageKey,
-      //   removeImage: categoryData.removeImage || false,
-      // };
+      const imageKey =
+        typeof File !== 'undefined' && categoryData.image instanceof File
+          ? await uploadFile(categoryData.image, 'master/partnerships')
+          : '';
+      const payload = {
+        id: categoryData.id,
+        name: categoryData.name,
+        type: categoryData.type,
+        imageAlt: createImageAlt(categoryData.imageAlt, categoryData.name),
+        sequence: categoryData.sequence,
+        imageKey,
+        removeImage:
+          categoryData.removeImage === true ||
+          categoryData.removeImage === 'true',
+      };
 
-      const payload = new FormData();
-      payload.append('id', categoryData.id);
-      payload.append('name', categoryData.name);
-      payload.append('type', categoryData.type);
-      payload.append('imageAlt', categoryData.imageAlt || '');
-      payload.append('sequence', categoryData.sequence);
-
-      if (categoryData.removeImage) {
-        payload.append('removeImage', 'true');
-      }
-
-      if (categoryData.image && categoryData.image instanceof File) {
-        payload.append('image', categoryData.image);
-      }
-
-      const response = await axiosInstance.post(
-        '/partnership/update',
-        payload,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        },
-      );
+      const response = await axiosInstance.post('/partnership/update', payload);
 
       return response.data;
     },

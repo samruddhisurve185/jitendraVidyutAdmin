@@ -18,7 +18,7 @@ export function SidebarHeader() {
   };
 
   return (
-    <div className="sidebar-header hidden lg:flex items-center relative justify-between px-3 lg:px-6 shrink-0">
+    <div className="sidebar-header hidden bg-[#050505] lg:flex items-center relative justify-between px-3 lg:px-6 shrink-0 border-b border-[#ffffff]-200 dark:border-gray-700 h-12">
       <Link href="/">
         {/* <div className="dark:hidden">
           <div className="flex items-center gap-3">
@@ -36,15 +36,14 @@ export function SidebarHeader() {
         </div> */}
         <div className="dark:hidden">
           <div className="flex items-center gap-3">
-            <span className="default-logo h-[30px] max-w-none text-xl font-bold">
+            <span className="default-logo h-[30px] max-w-none text-xl font-bold text-white">
               MASTER
             </span>
           </div>
-          <span className="small-logo h-[22px] max-w-none text-sm font-semibold">
+          <span className="small-logo h-[22px] max-w-none text-sm font-semibold text-white">
             MASTER
           </span>
         </div>
-
         <div className="hidden dark:block">
           <img
             src={'/media/icon.jpg'}

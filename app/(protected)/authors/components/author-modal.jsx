@@ -10,6 +10,8 @@ import { Image as ImageIcon, Pencil, X } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { createImageAlt } from '@/lib/helpers';
+import { resolveFileUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -56,6 +58,7 @@ const AuthorFormModal = ({
   mode = 'add',
 }) => {
   const [imagePreview, setImagePreview] = useState(null);
+  const [isImageAltEdited, setIsImageAltEdited] = useState(false);
   const isEditMode = mode === 'edit';
   const createMutation = useCreateAuthor();
   const updateMutation = useUpdateAuthor();
@@ -79,16 +82,21 @@ const AuthorFormModal = ({
     if (!open) return;
 
     if (isEditMode && author) {
+      const defaultAlt = createImageAlt(author.name || '');
+      const existingAlt = author.imageAlt || '';
       form.reset({
         salutation: author.salutation || '',
         name: author.name || '',
         image: null,
-        imageAlt: author.imageAlt || '',
+        imageAlt: existingAlt || defaultAlt,
         bio: author.bio || '',
         designation: author.designation || '',
         removeImage: false,
       });
-      setImagePreview(author.image || null);
+      setImagePreview(resolveFileUrl(author.image) || null);
+      setIsImageAltEdited(
+        Boolean(existingAlt.trim() && existingAlt.trim() !== defaultAlt),
+      );
     } else {
       form.reset({
         salutation: '',
@@ -100,6 +108,7 @@ const AuthorFormModal = ({
         removeImage: false,
       });
       setImagePreview(null);
+      setIsImageAltEdited(false);
     }
 
     form.clearErrors();
@@ -275,7 +284,20 @@ const AuthorFormModal = ({
                         Name <span className="text-red-500">*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder="Enter name" {...field} disabled={isLoading} />
+                        <Input
+                          placeholder="Enter name"
+                          {...field}
+                          onChange={(e) => {
+                            const nextName = e.target.value;
+                            field.onChange(nextName);
+                            if (!isImageAltEdited) {
+                              form.setValue('imageAlt', createImageAlt(nextName), {
+                                shouldValidate: true,
+                              });
+                            }
+                          }}
+                          disabled={isLoading}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -314,6 +336,10 @@ const AuthorFormModal = ({
                           placeholder="Enter profile image alt text"
                           {...field}
                           value={field.value || ''}
+                          onChange={(e) => {
+                            setIsImageAltEdited(e.target.value.trim() !== '');
+                            field.onChange(e.target.value);
+                          }}
                           disabled={isLoading}
                         />
                       </FormControl>

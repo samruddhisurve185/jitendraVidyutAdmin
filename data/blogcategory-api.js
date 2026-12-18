@@ -2,10 +2,11 @@
 
 import { RiCheckboxCircleFill, RiErrorWarningFill } from '@remixicon/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { createImageAlt } from '@/lib/helpers';
 import { axiosInstance } from '@/lib/utils';
+import { uploadFile } from '@/lib/upload';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 
 const getErrorMessage = (error, fallback) =>
@@ -13,22 +14,6 @@ const getErrorMessage = (error, fallback) =>
   error?.response?.data?.error ||
   error?.message ||
   fallback;
-
-const uploadCategoryImage = async (file) => {
-  if (!file) return '';
-
-  const { data } = await axiosInstance.post('/get-presigned-url', {
-    fileName: file.name,
-    fileType: file.type,
-    folder: 'blogcategories',
-  });
-
-  await axios.put(data.presignedUrl, file, {
-    headers: { 'Content-Type': file.type },
-  });
-
-  return data.key;
-};
 
 const showSuccess = (message) => {
   toast.custom(
@@ -92,18 +77,18 @@ export const useCreateBlogCategory = () => {
   return useMutation({
     mutationKey: ['createBlogCategory'],
     mutationFn: async (categoryData) => {
-      const imageKey = await uploadCategoryImage(categoryData.image);
+      const imageKey = await uploadFile(categoryData.image, 'master/blogcategories');
       const { data } = await axiosInstance.post('/blog-category/add', {
         name: categoryData.name,
         sequence: Number(categoryData.sequence),
         status: categoryData.status === 'active',
         imageKey,
-        imageAlt: categoryData.imageAlt || '',
+        imageAlt: createImageAlt(categoryData.imageAlt, categoryData.name),
       });
       return data;
     },
     onSuccess: () => {
-      showSuccess('Blog category added successfully!');
+      showSuccess('Added Successfully!');
       queryClient.invalidateQueries({ queryKey: ['blogcategories'] });
     },
     onError: (error) => showError(error, 'Failed to add blog category'),
@@ -116,14 +101,14 @@ export const useUpdateBlogCategory = () => {
   return useMutation({
     mutationKey: ['updateBlogCategory'],
     mutationFn: async (categoryData) => {
-      const imageKey = await uploadCategoryImage(categoryData.image);
+      const imageKey = await uploadFile(categoryData.image, 'master/blogcategories');
       const { data } = await axiosInstance.post('/blog-category/update', {
         id: categoryData.id,
         name: categoryData.name,
         sequence: Number(categoryData.sequence),
         status: categoryData.status === 'active',
         imageKey,
-        imageAlt: categoryData.imageAlt || '',
+        imageAlt: createImageAlt(categoryData.imageAlt, categoryData.name),
         removeImage:
           categoryData.removeImage === true ||
           categoryData.removeImage === 'true',
@@ -131,7 +116,7 @@ export const useUpdateBlogCategory = () => {
       return data;
     },
     onSuccess: () => {
-      showSuccess('Blog category updated successfully!');
+      showSuccess('Added Successfully!');
       queryClient.invalidateQueries({ queryKey: ['blogcategories'] });
     },
     onError: (error) => showError(error, 'Failed to update blog category'),
@@ -150,7 +135,7 @@ export const useDeleteBlogCategory = () => {
       return data;
     },
     onSuccess: () => {
-      showSuccess('Blog category deleted successfully!');
+      showSuccess('Deleted Successfully!');
       queryClient.invalidateQueries({ queryKey: ['blogcategories'] });
     },
     onError: (error) => showError(error, 'Failed to delete blog category'),
