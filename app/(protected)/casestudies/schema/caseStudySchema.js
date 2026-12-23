@@ -21,7 +21,10 @@ const CaseStudyMediaItemSchema = z.object({
     .trim()
     .max(160, { message: 'Image alt text must be 160 characters or less.' })
     .optional()
-    .default(''),
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Image alt must be at least 2 characters',
+    }),
   altEdited: z.boolean().optional().default(false),
   sequence: z.preprocess(
     (val) => {
@@ -44,9 +47,11 @@ export const CaseStudySchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, { message: 'Name is required' })
     .min(2, { message: 'Name must be at least 2 characters' })
-    .max(150, { message: 'Name must be less than 150 characters' }),
+    .max(180, { message: 'Name must be at most 180 characters' })
+    .regex(/^[^0-9]+$/, {
+      message: 'Name must contain only text',
+    }),
 
   image: z.any().optional().nullable(),
   removeImage: z.boolean().optional().default(false),
@@ -56,9 +61,19 @@ export const CaseStudySchema = z.object({
     .trim()
     .max(160, { message: 'Image alt text must be 160 characters or less.' })
     .optional()
-    .default(''),
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Image alt must be at least 2 characters',
+    }),
 
-  tags: z.string().trim().optional().default(''),
+  tags: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Tags must be at least 2 characters',
+    }),
 
   description1: z
     .string()

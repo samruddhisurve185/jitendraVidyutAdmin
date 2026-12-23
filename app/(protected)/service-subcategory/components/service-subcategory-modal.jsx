@@ -945,13 +945,14 @@ const ServiceSubcategoryFormModal = ({
                           align="start"
                           side="bottom"
                           sideOffset={4}
+                          avoidCollisions={false}
                         >
                           <Command>
                             <CommandInput
                               placeholder="Search Service Categories..."
                               className="h-9"
                             />
-                            <CommandList>
+                            <CommandList className="max-h-[200px] overflow-y-auto overscroll-contain">
                               <ScrollArea>
                                 <CommandEmpty className="py-6 text-center text-sm">
                                   No service category found.

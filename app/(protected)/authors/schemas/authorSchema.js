@@ -7,7 +7,8 @@ export const AuthorSchema = z.object({
     .string()
     .trim()
     .min(2, { message: 'Name must be at least 2 characters' })
-    .max(60, { message: 'Name must be less than 60 characters' }),
+    .max(180, { message: 'Name must be at most 180 characters' })
+    .regex(/^[^0-9]+$/, { message: 'Name must contain only text' }),
 
   bio: z.preprocess(
     (val) => {
@@ -28,8 +29,21 @@ export const AuthorSchema = z.object({
       )
       .optional(),
   ),
-  designation: z.string().trim().optional(),
+  designation: z
+    .string()
+    .trim()
+    .optional()
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Designation must be at least 2 characters',
+    }),
   image: z.any().optional().nullable(),
-  imageAlt: z.string().trim().optional().nullable(),
+  imageAlt: z
+    .string()
+    .trim()
+    .optional()
+    .nullable()
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Image alt must be at least 2 characters',
+    }),
   removeImage: z.boolean().optional().default(false),
 });

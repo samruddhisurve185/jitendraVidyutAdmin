@@ -39,6 +39,7 @@ import {
   MessageSquare,
   Monitor,
   Network,
+  Palette,
   Users as PeopleIcon,
   Plug,
   Settings,
@@ -80,6 +81,12 @@ export const MENU_SIDEBAR = [
     path: '/seo-pages',
     rolesAllowed: ['hyplap'],
   },
+  {
+    title: 'Branding',
+    icon: Palette,
+    path: '/branding',
+    rolesAllowed: ['hyplap'],
+  },
 
   { heading: 'User Management' },
   {
@@ -111,11 +118,11 @@ export const MENU_SIDEBAR = [
         path: '/blog-category',
         permission: 'view-contentmanagement-blogcategories',
       },
-      // {
-      //   title: 'Blogs',
-      //   path: '/blogs',
-      //   permission: 'view-contentmanagement-blogs',
-      // },
+      {
+        title: 'Blogs',
+        path: '/blogs',
+        permission: 'view-contentmanagement-blogs',
+      },
     ],
   },
   {
@@ -140,11 +147,11 @@ export const MENU_SIDEBAR = [
         path: '/service-subcategory',
         permission: 'view-websitemanagement-servicesubcategories',
       },
-      // {
-      //   title: 'Services',
-      //   path: '/services',
-      //   permission: 'view-websitemanagement-services',
-      // },
+      {
+        title: 'Services',
+        path: '/services',
+        permission: 'view-websitemanagement-services',
+      },
     ],
   },
   {
@@ -218,6 +225,13 @@ export const MENU_SIDEBAR = [
     icon: Mail,
     path: '/newsletter',
     permission: 'view-othermanagement-websitenewsletters',
+  },
+  { heading: 'SEO Management' },
+  {
+    title: 'SEO',
+    icon: TrendingUp,
+    path: '/seos',
+    permission: 'view-seomanagement-seos',
   },
 ];
 

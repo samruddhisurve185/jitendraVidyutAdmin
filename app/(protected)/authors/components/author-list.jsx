@@ -420,7 +420,7 @@ const AuthorList = () => {
 
           {currentBio ? (
             <div
-              className="max-h-[60vh] overflow-y-auto rounded-lg bg-gray-50 p-4"
+              className="note-editable max-h-[60vh] overflow-y-auto rounded-lg border bg-gray-50 p-4 text-sm leading-relaxed text-foreground [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mb-1.5 [&_p]:mb-2 [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-gray-300 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:my-2 [&_ul]:my-2 [&_ol]:my-2"
               dangerouslySetInnerHTML={{ __html: currentBio }}
             />
           ) : (

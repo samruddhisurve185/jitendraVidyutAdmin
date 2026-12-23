@@ -14,6 +14,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { useBranding } from '@/providers/branding-provider';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -62,6 +63,7 @@ const fullSchema = numberSchema
 
 export default function ResetPasswordPage() {
   const router = useRouter();
+  const { branding } = useBranding();
 
   const [step, setStep] = useState(1);
   const [error, setError] = useState(null);
@@ -271,263 +273,257 @@ export default function ResetPasswordPage() {
     resendOtpMutation.isPending ||
     resetPasswordMutation.isPending;
 
-  return (
-    <div className="relative min-h-screen w-screen overflow-hidden">
-      {/* Desktop Split Background */}
-      <div className="absolute inset-0 hidden lg:flex">
-        {/* <div className="relative w-1/2 h-full">
-          <Image
-            src="/media/signin/hero1.webp"
-            alt="Wellness workout"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
-        <div className="relative w-1/2 h-full">
-          <Image
-            src="/media/signin/hero3.webp"
-            alt="Wellness recovery"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div> */}
-      </div>
+  const cardElement = (
+    <Card className="w-full max-w-sm brand-glass-card rounded-3xl shadow-2xl">
+      <CardContent className="p-10">
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(handleSubmit)}
+            className="space-y-6"
+          >
+            {branding.loginLogo && (
+              <div className="flex justify-center mb-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={branding.loginLogo}
+                  alt="Logo"
+                  className="max-h-16 max-w-[200px] object-contain"
+                />
+              </div>
+            )}
 
-      {/* Mobile Background */}
-      {/* <div className="absolute inset-0 lg:hidden">
-        <Image
-          src="/media/signin/hero1.webp"
-          alt="Wellness"
-          fill
-          className="object-cover brightness-50"
-          priority
-        />
-      </div> */}
+            <h1 className="text-2xl font-bold text-center text-slate-900">
+              Reset Password
+            </h1>
 
-      <div className="absolute inset-0 bg-black/70" />
+            {error && (
+              <Alert variant="destructive">
+                <AlertIcon>
+                  <AlertCircle />
+                </AlertIcon>
+                <AlertTitle>{error}</AlertTitle>
+              </Alert>
+            )}
 
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-6">
-        <Card className="w-full max-w-sm bg-black border-0 rounded-3xl shadow-2xl">
-          <CardContent className="p-10">
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(handleSubmit)}
-                className="space-y-8"
-              >
-                <h1 className="text-3xl font-bold text-center text-white">
-                  Reset Password
-                </h1>
-
-                {error && (
-                  <Alert variant="destructive">
-                    <AlertIcon>
-                      <AlertCircle />
-                    </AlertIcon>
-                    <AlertTitle>{error}</AlertTitle>
-                  </Alert>
-                )}
-
-                {step === 1 && (
-                  <FormField
-                    control={form.control}
-                    name="number"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-white/70">
-                          Phone Number
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Enter Phone Number"
-                            {...field}
-                            ref={(e) => {
-                              field.ref(e);
-                              if (step === 1) firstInputRef.current = e;
-                            }}
-                            maxLength={10}
-                            type="tel"
-                            inputMode="numeric"
-                            className="bg-gray-100/90 border-0 text-black placeholder:text-gray rounded-2xl h-10"
-                            onChange={(e) => {
-                              const value = e.target.value.replace(/\D/g, '');
-                              field.onChange(value);
-                            }}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
-
-                {step === 2 && (
-                  <div className="space-y-6">
-                    <p className="text-center text-white/70 text-sm">
-                      OTP sent to +91 {watchNumber}{' '}
-                      <Pencil
-                        size={14}
-                        className="inline ml-1 cursor-pointer text-[#ffddad]"
-                        onClick={handleBack}
-                      />
-                    </p>
-
-                    <div className="flex flex-col items-center space-y-4">
-                      <OtpInput
-                        ref={otpInputRef}
-                        value={otpArray}
-                        setValue={(val) => {
-                          setOtpArray(val);
-                          setOtpError('');
+            {step === 1 && (
+              <FormField
+                control={form.control}
+                name="number"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-slate-700 font-medium">
+                      Phone Number
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter Phone Number"
+                        {...field}
+                        ref={(e) => {
+                          field.ref(e);
+                          if (step === 1) firstInputRef.current = e;
+                        }}
+                        maxLength={10}
+                        type="tel"
+                        inputMode="numeric"
+                        className="brand-glass-input rounded-2xl h-10 focus-visible:ring-0"
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, '');
+                          field.onChange(value);
                         }}
                       />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
-                      {otpError && (
-                        <p className="text-sm text-red-500">{otpError}</p>
-                      )}
+            {step === 2 && (
+              <div className="space-y-6">
+                <p className="text-center text-slate-600 text-sm">
+                  OTP sent to +91 {watchNumber}{' '}
+                  <Pencil
+                    size={14}
+                    className="inline ml-1 cursor-pointer text-primary"
+                    onClick={handleBack}
+                  />
+                </p>
 
-                      {/* {receivedOtp && (
-                        <p className="text-xs text-green-400">
-                          OTP: <strong>{receivedOtp}</strong>
-                        </p>
-                      )} */}
+                <div className="flex flex-col items-center space-y-4">
+                  <OtpInput
+                    ref={otpInputRef}
+                    value={otpArray}
+                    setValue={(val) => {
+                      setOtpArray(val);
+                      setOtpError('');
+                    }}
+                  />
 
-                      <p className="text-sm text-white/70">
-                        Didn't receive OTP?{' '}
-                        {!resendActive ? (
-                          <span>Resend in {resendTimer}s</span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={handleResend}
-                            className="text-[#ffddad] hover:underline"
-                          >
-                            Resend OTP
-                          </button>
-                        )}
-                      </p>
+                  {otpError && (
+                    <p className="text-sm text-red-600">{otpError}</p>
+                  )}
 
-                      <Button
+                  <p className="text-sm text-slate-600">
+                    Didn&apos;t receive OTP?{' '}
+                    {!resendActive ? (
+                      <span>Resend in {resendTimer}s</span>
+                    ) : (
+                      <button
                         type="button"
-                        onClick={handleOtpSubmit}
-                        disabled={isProcessing}
-                        className="w-full h-10 bg-white text-black font-semibold rounded-2xl hover:bg-gray-100"
+                        onClick={handleResend}
+                        className="text-primary font-medium hover:underline"
                       >
-                        {isProcessing ? (
-                          <Spinner className="size-5 animate-spin" />
-                        ) : (
-                          'Verify OTP'
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                )}
+                        Resend OTP
+                      </button>
+                    )}
+                  </p>
 
-                {step === 3 && (
-                  <>
-                    <FormField
-                      control={form.control}
-                      name="newPassword"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white/70">
-                            New Password
-                          </FormLabel>
-                          <div className="relative">
-                            <Input
-                              type={passwordVisible ? 'text' : 'password'}
-                              placeholder="Enter new password"
-                              {...field}
-                              className="bg-gray-100/90 border-0 text-black placeholder:text-gray rounded-2xl h-10"
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                setPasswordVisible(!passwordVisible)
-                              }
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-black"
-                            >
-                              {passwordVisible ? (
-                                <Eye className="h-5 w-5" />
-                              ) : (
-                                <EyeOff className="h-5 w-5" />
-                              )}
-                            </Button>
-                          </div>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="confirmPassword"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-white/70">
-                            Confirm Password
-                          </FormLabel>
-                          <div className="relative">
-                            <Input
-                              type={confirmVisible ? 'text' : 'password'}
-                              placeholder="Re-enter password"
-                              {...field}
-                              className="bg-gray-100/90 border-0 text-black placeholder:text-gray rounded-2xl h-10"
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setConfirmVisible(!confirmVisible)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-black"
-                            >
-                              {confirmVisible ? (
-                                <Eye className="h-5 w-5" />
-                              ) : (
-                                <EyeOff className="h-5 w-5" />
-                              )}
-                            </Button>
-                          </div>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </>
-                )}
-
-                {/* Submit Buttons */}
-                {(step === 1 || step === 3) && (
                   <Button
-                    type="submit"
+                    type="button"
+                    onClick={handleOtpSubmit}
                     disabled={isProcessing}
-                    className="w-full h-10 bg-white text-black font-semibold rounded-2xl hover:bg-gray-100"
+                    className="w-full h-10 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-2xl shadow-md"
                   >
                     {isProcessing ? (
                       <Spinner className="size-5 animate-spin" />
-                    ) : step === 1 ? (
-                      'Send OTP'
                     ) : (
-                      'Reset Password'
+                      'Verify OTP'
                     )}
                   </Button>
-                )}
+                </div>
+              </div>
+            )}
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full h-10 border-white/30 text-white hover:bg-white/10 bg-white/10 rounded-2xl"
-                  asChild
-                >
-                  <Link href="/signin">Back to Sign In</Link>
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+            {step === 3 && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="newPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-slate-700 font-medium">
+                        New Password
+                      </FormLabel>
+                      <div className="relative">
+                        <Input
+                          type={passwordVisible ? 'text' : 'password'}
+                          placeholder="Enter new password"
+                          {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            if (form.getValues('confirmPassword')) {
+                              form.trigger('confirmPassword');
+                            }
+                          }}
+                          className="brand-glass-input rounded-2xl h-10 pr-10 focus-visible:ring-0"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setPasswordVisible(!passwordVisible)
+                          }
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:bg-transparent hover:text-slate-900"
+                        >
+                          {passwordVisible ? (
+                            <Eye className="h-5 w-5" />
+                          ) : (
+                            <EyeOff className="h-5 w-5" />
+                          )}
+                        </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-slate-700 font-medium">
+                        Confirm Password
+                      </FormLabel>
+                      <div className="relative">
+                        <Input
+                          type={confirmVisible ? 'text' : 'password'}
+                          placeholder="Re-enter password"
+                          {...field}
+                          className="brand-glass-input rounded-2xl h-10 pr-10 focus-visible:ring-0"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setConfirmVisible(!confirmVisible)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:bg-transparent hover:text-slate-900"
+                        >
+                          {confirmVisible ? (
+                            <Eye className="h-5 w-5" />
+                          ) : (
+                            <EyeOff className="h-5 w-5" />
+                          )}
+                        </Button>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
+
+            {/* Submit Buttons */}
+            {(step === 1 || step === 3) && (
+              <Button
+                type="submit"
+                disabled={isProcessing}
+                className="w-full h-10 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-2xl shadow-md"
+              >
+                {isProcessing ? (
+                  <Spinner className="size-5 animate-spin" />
+                ) : step === 1 ? (
+                  'Send OTP'
+                ) : (
+                  'Reset Password'
+                )}
+              </Button>
+            )}
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full h-10 border-slate-300 text-slate-700 hover:bg-slate-900/5 bg-white/60 rounded-2xl"
+              asChild
+            >
+              <Link href="/signin">Back to Sign In</Link>
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+
+  if (branding.loginBgImage) {
+    return (
+      <div className="relative min-h-screen w-full overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={branding.loginBgImage}
+          alt="Login background"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-6 md:p-8 lg:justify-end lg:pr-10 xl:pr-16 2xl:pr-24">
+          {cardElement}
+        </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="relative flex min-h-screen w-screen items-center justify-center overflow-hidden bg-black/70 px-6">
+      {cardElement}
     </div>
   );
 }

@@ -263,10 +263,19 @@ const IndustryFormModal = ({
                     <FormControl>
                       <Input
                         type="number"
-                        min="0"
+                        min="1"
                         step="1"
                         placeholder="1"
                         {...field}
+                        onKeyDown={(e) => {
+                          if (['.', ',', 'e', 'E', '+', '-'].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onChange={(e) => {
+                          const sanitized = e.target.value.replace(/\D/g, '');
+                          field.onChange(sanitized);
+                        }}
                         disabled={isLoading}
                       />
                     </FormControl>

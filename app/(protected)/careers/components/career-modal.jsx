@@ -450,7 +450,7 @@ const CareerFormModal = ({
                   <>
                     <SummernoteEditor
                       id="description"
-                      placeholder="Add Description (Required)"
+                      placeholder="Add Description"
                       value={value || ''}
                       onChange={onChange}
                       onBlur={onBlur}

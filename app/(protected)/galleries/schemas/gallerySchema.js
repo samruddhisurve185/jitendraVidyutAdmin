@@ -4,7 +4,14 @@ const GalleryImageItemSchema = z.object({
   isExisting: z.boolean(),
   id: z.string().nullable(),
   image: z.string().nullable(),
-  imageAlt: z.string().optional().default(''),
+  imageAlt: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Image alt must be at least 2 characters',
+    }),
   altEdited: z.boolean().optional().default(false),
   file: z.any().nullable(),
   removed: z.boolean().optional().default(false),

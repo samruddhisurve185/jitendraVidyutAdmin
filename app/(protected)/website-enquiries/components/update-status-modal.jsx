@@ -33,6 +33,7 @@ import {
 import { Spinner } from '@/components/ui/spinners';
 import { Textarea } from '@/components/ui/textarea';
 import {
+  ENQUIRY_NO_FOLLOWUP_STATUSES,
   ENQUIRY_STATUSES,
   EnquiryStatusUpdateSchema,
 } from '../schemas/enquirySchema';
@@ -59,33 +60,41 @@ const UpdateStatusModal = ({ open, onClose, enquiry, resetFilters }) => {
   const form = useForm({
     resolver: zodResolver(EnquiryStatusUpdateSchema),
     defaultValues: {
-      status: 'New',
+      status: '',
       followupdate: '',
       adminRemark: '',
     },
     mode: 'onChange',
   });
 
+  const selectedStatus = form.watch('status');
+  const isFollowupDisabled =
+    ENQUIRY_NO_FOLLOWUP_STATUSES.includes(selectedStatus);
+
   useEffect(() => {
-    if (!open || !enquiry) return;
+    if (!open) return;
 
     form.reset({
-      status: enquiry.status || 'New',
-      followupdate: formatDatetimeLocalValue(enquiry.followupdate),
-      adminRemark: enquiry.adminRemark || '',
+      status: '',
+      followupdate: '',
+      adminRemark: '',
     });
     form.clearErrors();
   }, [open, enquiry, form]);
 
   const handleSubmit = async (values) => {
     if (!enquiry?._id) return;
+    const disableFollowup = ENQUIRY_NO_FOLLOWUP_STATUSES.includes(
+      values.status,
+    );
     try {
       await updateStatusMutation.mutateAsync({
         id: enquiry._id,
         status: values.status,
-        followupdate: values.followupdate
-          ? new Date(values.followupdate).toISOString()
-          : null,
+        followupdate:
+          disableFollowup || !values.followupdate
+            ? null
+            : new Date(values.followupdate).toISOString(),
         adminRemark: values.adminRemark || '',
       });
       resetFilters?.();
@@ -107,8 +116,8 @@ const UpdateStatusModal = ({ open, onClose, enquiry, resetFilters }) => {
             onSubmit={form.handleSubmit(handleSubmit)}
             className="space-y-4"
           >
-            <div className="col-span-12 mt-4 grid grid-cols-12 gap-5 md:col-span-8 md:mt-0">
-              <div className="col-span-6">
+            <div className="grid grid-cols-12 gap-5">
+              <div className={isFollowupDisabled ? 'col-span-12' : 'col-span-6'}>
                 {/* Status Dropdown */}
                 <FormField
                   control={form.control}
@@ -119,7 +128,14 @@ const UpdateStatusModal = ({ open, onClose, enquiry, resetFilters }) => {
                         Status <span className="text-red-500">*</span>
                       </FormLabel>
                       <Select
-                        onValueChange={field.onChange}
+                        onValueChange={(val) => {
+                          field.onChange(val);
+                          if (ENQUIRY_NO_FOLLOWUP_STATUSES.includes(val)) {
+                            form.setValue('followupdate', '', {
+                              shouldValidate: true,
+                            });
+                          }
+                        }}
                         value={field.value}
                         disabled={isLoading}
                       >
@@ -141,26 +157,29 @@ const UpdateStatusModal = ({ open, onClose, enquiry, resetFilters }) => {
                   )}
                 />
               </div>
-              <div className="col-span-6">
-                {/* Follow Up Date */}
-                <FormField
-                  control={form.control}
-                  name="followupdate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Follow Up Date</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="datetime-local"
-                          {...field}
-                          disabled={isLoading}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              {!isFollowupDisabled && (
+                <div className="col-span-6">
+                  {/* Follow Up Date */}
+                  <FormField
+                    control={form.control}
+                    name="followupdate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Follow Up Date</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="datetime-local"
+                            min={formatDatetimeLocalValue(new Date())}
+                            {...field}
+                            disabled={isLoading}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Admin Remark */}

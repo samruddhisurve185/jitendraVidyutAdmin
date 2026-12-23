@@ -15,7 +15,13 @@ const DocumentFileRowSchema = z.object({
   removeFile: z.boolean(),
   removed: z.boolean(),
   image: z.string().nullable(),
-  imageAlt: z.string().nullable(),
+  imageAlt: z
+    .string()
+    .trim()
+    .nullable()
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Image alt must be at least 2 characters',
+    }),
   altEdited: z.boolean().optional().default(false),
   imageFile: z.any().nullable(),
   removeImage: z.boolean(),
@@ -25,16 +31,18 @@ export const DocumentSchema = z.object({
   name: z
     .string()
     .trim()
-    .nonempty({ message: 'Name is required' })
     .min(2, { message: 'Name must be at least 2 characters' })
-    .max(100, { message: 'Name must be less than 100 characters' }),
+    .max(180, { message: 'Name must be at most 180 characters' })
+    .regex(/^[^0-9]+$/, {
+      message: 'Name must contain only text',
+    }),
   type: z.enum(['awards', 'certification', 'media features', 'document'], {
     errorMap: () => ({ message: 'Type is required' }),
   }),
   sequence: z
     .number({ invalid_type_error: 'Sequence is required.' })
-    .int({ message: 'Sequence must be a whole number.' })
-    .min(1, { message: 'Sequence is required.' })
+    .int({ message: 'Sequence must be a whole number (no decimals).' })
+    .min(1, { message: 'Sequence must be greater than 0.' })
     .max(999, { message: 'Sequence must be less than 1000.' }),
   date: z.string().trim().optional().default(''),
   description: z
@@ -42,7 +50,10 @@ export const DocumentSchema = z.object({
     .trim()
     .max(1000, { message: 'Description must be less than 1000 characters' })
     .optional()
-    .default(''),
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Description must be at least 2 characters',
+    }),
   documentFiles: z
     .array(DocumentFileRowSchema)
     .superRefine((rows, ctx) => {

@@ -198,7 +198,20 @@ const AuthorFormModal = ({
                     <FormLabel className="mb-2">Profile Image</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <Avatar className="h-22 w-22 cursor-pointer rounded-lg">
+                        <Avatar
+                          className={cn(
+                            'h-22 w-22 rounded-lg',
+                            !(imagePreview && !form.getValues('removeImage')) &&
+                              !isLoading &&
+                              'cursor-pointer',
+                          )}
+                          onClick={
+                            (imagePreview && !form.getValues('removeImage')) ||
+                            isLoading
+                              ? undefined
+                              : handleImageUpload
+                          }
+                        >
                           <AvatarImage
                             src={imagePreview || undefined}
                             alt={form.getValues('imageAlt') || 'Author image'}

@@ -11,6 +11,16 @@ import { usePermission } from '@/hooks/use-permission';
 import { useNotFound } from '@/hooks/use-not-found';
 import { NotFoundState } from '@/components/common/not-found-state';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Breadcrumb, BreadcrumbItem, BreadcrumbLink,
   BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
@@ -40,6 +50,7 @@ const RoleManagementSchema = z.object({
 
 const EditRolePage = () => {
   const [permissionModules, setPermissionModules] = useState({});
+  const [showSelectAllConfirmModal, setShowSelectAllConfirmModal] = useState(false);
 
   const router = useRouter();
   const { id: roleId } = useParams();
@@ -114,6 +125,43 @@ const EditRolePage = () => {
     const perms = permissionModules[moduleName][groupName];
     const all = ['view', 'add', 'update', 'delete'].map((a) => `${a}-${perms.slug}`);
     return all.every((p) => current.includes(p));
+  };
+
+  const getAllPermissionValues = () => {
+    const allPerms = [];
+    for (const moduleName in permissionModules) {
+      for (const groupName in permissionModules[moduleName]) {
+        const perms = permissionModules[moduleName][groupName];
+        if (!perms?.slug) continue;
+        ['view', 'add', 'update', 'delete'].forEach((a) => {
+          allPerms.push(`${a}-${perms.slug}`);
+        });
+      }
+    }
+    return allPerms;
+  };
+
+  const isAllSelected = () => {
+    const current = watch('permissions') || [];
+    const allPerms = getAllPermissionValues();
+    if (!watch('panelAccessFlag') || allPerms.length === 0) return false;
+    return allPerms.every((p) => current.includes(p));
+  };
+
+  const performToggleAll = (shouldSelectAll) => {
+    setValue(
+      'permissions',
+      shouldSelectAll ? getAllPermissionValues() : [],
+      { shouldDirty: true, shouldValidate: true },
+    );
+  };
+
+  const handleSelectAllCheckboxChange = (checked) => {
+    if (checked) {
+      setShowSelectAllConfirmModal(true);
+    } else {
+      performToggleAll(false);
+    }
   };
 
   const handlePanelAccessChange = (checked) => {
@@ -237,7 +285,22 @@ const EditRolePage = () => {
               {/* Permissions */}
               {watch('panelAccessFlag') && (
                 <div>
-                  <h3 className="text-lg font-semibold border-t pt-4">Permissions</h3>
+                  <div className="flex items-center gap-2.5 py-3 border-t">
+                    <Checkbox
+                      id="select-all-permissions"
+                      checked={isAllSelected()}
+                      onCheckedChange={handleSelectAllCheckboxChange}
+                      size="sm"
+                      disabled={isSaveDisabled}
+                    />
+                    <Label
+                      htmlFor="select-all-permissions"
+                      className="text-sm cursor-pointer"
+                    >
+                      Select All Permissions
+                    </Label>
+                  </div>
+                  <h3 className="text-lg font-semibold pt-2">Permissions</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-4">
                     {Object.entries(permissionModules).map(([moduleName, groups]) => (
                       <div key={moduleName} className="border p-4 rounded-lg flex flex-col gap-4">
@@ -292,6 +355,38 @@ const EditRolePage = () => {
             </CardFooter>
           </form>
         </Card>
+
+        <AlertDialog
+          open={showSelectAllConfirmModal}
+          onOpenChange={setShowSelectAllConfirmModal}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                Are you sure you want to Select All Permissions?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                This action grants full access to all modules and features.
+                Please proceed with caution.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel
+                onClick={() => setShowSelectAllConfirmModal(false)}
+              >
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  performToggleAll(true);
+                  setShowSelectAllConfirmModal(false);
+                }}
+              >
+                Confirm & Select All
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </Container>
     </PermissionGuard>
   );

@@ -251,9 +251,21 @@ const PartnershipFormModal = ({
                     <div className="flex flex-col items-center space-y-2">
                       <div className="relative">
                         <Avatar
-                          className="h-25 w-25 rounded-lg cursor-pointer"
+                          className={`h-25 w-25 rounded-lg ${
+                            imagePreview ||
+                            (isEditMode &&
+                              category?.image &&
+                              !form.getValues('removeImage')) ||
+                            isLoading
+                              ? ''
+                              : 'cursor-pointer'
+                          }`}
                           onClick={
-                            imagePreview || !form.getValues('removeImage')
+                            imagePreview ||
+                            (isEditMode &&
+                              category?.image &&
+                              !form.getValues('removeImage')) ||
+                            isLoading
                               ? undefined
                               : handleImageUpload
                           }

@@ -4,13 +4,14 @@ export const ServiceCategorySchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, { message: 'Name is required' })
-    .max(100, { message: 'Name must be less than 100 characters' }),
+    .min(2, { message: 'Name must be at least 2 characters' })
+    .max(180, { message: 'Name must be at most 180 characters' })
+    .regex(/^[^0-9]+$/, { message: 'Name must contain only text' }),
 
   sequence: z
     .string()
     .trim()
-    .regex(/^\d+$/, 'Sequence must be a non-negative integer.')
+    .regex(/^[1-9]\d*$/, 'Sequence must be a whole number greater than 0 (no decimals).')
     .transform(Number)
     .refine(Number.isSafeInteger, 'Sequence is too large.'),
 
@@ -23,7 +24,10 @@ export const ServiceCategorySchema = z.object({
     .trim()
     .max(160, { message: 'Image alt text must be 160 characters or less.' })
     .optional()
-    .default(''),
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Image alt must be at least 2 characters',
+    }),
 
   image: z.any().optional().nullable(),
   removeImage: z.boolean().optional().default(false),

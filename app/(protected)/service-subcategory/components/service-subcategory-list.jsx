@@ -54,8 +54,21 @@ import ServiceSubcategoryFormModal from './service-subcategory-modal';
 
 const ServiceSubcategoryList = () => {
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const inputRef = useRef(null);
   const [selectedStatuses, setSelectedStatuses] = useState([]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const trimmed = searchInput.trim();
+      if (trimmed !== searchQuery) {
+        setSearchQuery(trimmed);
+        setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchInput, searchQuery]);
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [formModalMode, setFormModalMode] = useState('add');
@@ -108,6 +121,7 @@ const ServiceSubcategoryList = () => {
   };
 
   const handleResetFilters = () => {
+    setSearchInput('');
     setSearchQuery('');
     setSelectedStatuses([]);
     setSelectedCategories([]);
@@ -290,183 +304,6 @@ const ServiceSubcategoryList = () => {
     manualFiltering: true,
   });
 
-  const DataGridToolbar = () => {
-    const [inputValue, setInputValue] = useState(searchQuery);
-    const inputRef = useRef(null);
-
-    useEffect(() => {
-      const timer = setTimeout(() => {
-        if (inputValue !== searchQuery) {
-          setSearchQuery(inputValue);
-          setPagination((prev) => ({ ...prev, pageIndex: 0 }));
-        }
-      }, 500);
-      return () => clearTimeout(timer);
-    }, [inputValue, searchQuery]);
-
-    useEffect(() => {
-      if (inputRef.current) inputRef.current.focus();
-    }, [searchQuery]);
-
-    useEffect(() => {
-      setInputValue(searchQuery);
-    }, [searchQuery]);
-
-    return (
-      <CardHeader>
-        <CardHeading>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="relative">
-              <Search className="size-4 text-muted-foreground absolute start-3 top-1/2 -translate-y-1/2" />
-              <Input
-                ref={inputRef}
-                placeholder="Search Service Subcategories..."
-                noAutoCapitalize
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                disabled={isLoading}
-                className="ps-9 w-64"
-              />
-              {inputValue.length > 0 && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute end-1.5 top-1/2 -translate-y-1/2 h-6 w-6"
-                  onClick={() => {
-                    setInputValue('');
-                    setSearchQuery('');
-                    setPagination((prev) => ({ ...prev, pageIndex: 0 }));
-                  }}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-
-            {/* Category filter */}
-            {/* <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline">
-                  <Filter className="h-4 w-4 mr-1" />
-                  Category
-                  {selectedCategories.length > 0 && (
-                    <Badge size="sm" className="ml-1">
-                      {selectedCategories.length}
-                    </Badge>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-56 p-3" align="start">
-                <div className="space-y-3">
-                  <div className="text-xs font-medium text-muted-foreground">
-                    Service Category Filter
-                  </div>
-                  <div className="max-h-56 overflow-y-auto space-y-2.5">
-                    {serviceCategories.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">
-                        No categories available
-                      </p>
-                    ) : (
-                      serviceCategories.map((cat) => (
-                        <div
-                          key={cat._id}
-                          className="flex items-center gap-2.5"
-                        >
-                          <Checkbox
-                            id={`sc-cat-${cat._id}`}
-                            checked={selectedCategories.includes(
-                              String(cat._id),
-                            )}
-                            onCheckedChange={(checked) =>
-                              handleCategoryFilterChange(
-                                checked === true,
-                                String(cat._id),
-                              )
-                            }
-                          />
-                          <Label
-                            htmlFor={`sc-cat-${cat._id}`}
-                            className="grow font-normal cursor-pointer"
-                          >
-                            {cat.name}
-                          </Label>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover> */}
-
-            {/* Status filter */}
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline">
-                  <Filter className="h-4 w-4 mr-1" />
-                  Status
-                  {selectedStatuses.length > 0 && (
-                    <Badge size="sm" className="ml-1">
-                      {selectedStatuses.length}
-                    </Badge>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-40 p-3" align="start">
-                <div className="space-y-3">
-                  <div className="text-xs font-medium text-muted-foreground">
-                    Status Filters
-                  </div>
-                  {['active', 'inactive'].map((status) => (
-                    <div key={status} className="flex items-center gap-2.5">
-                      <Checkbox
-                        id={`sc-status-${status}`}
-                        checked={selectedStatuses.includes(status)}
-                        onCheckedChange={(checked) =>
-                          handleStatusChange(checked === true, status)
-                        }
-                      />
-                      <Label
-                        htmlFor={`sc-status-${status}`}
-                        className="grow font-normal capitalize cursor-pointer"
-                      >
-                        {status}
-                      </Label>
-                    </div>
-                  ))}
-                </div>
-              </PopoverContent>
-            </Popover>
-
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8"
-              onClick={handleResetFilters}
-              disabled={
-                searchQuery === '' &&
-                selectedStatuses.length === 0 &&
-                selectedCategories.length === 0
-              }
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-          </div>
-        </CardHeading>
-
-        {canCreate && (
-          <Button
-            variant="primary"
-            onClick={handleOpenAddModal}
-            disabled={isLoading}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Add New
-          </Button>
-        )}
-      </CardHeader>
-    );
-  };
-
   return (
     <>
       {isError && (
@@ -490,7 +327,103 @@ const ServiceSubcategoryList = () => {
         tableLayout={{ cellBorder: true }}
       >
         <Card>
-          <DataGridToolbar />
+          <CardHeader>
+            <CardHeading>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="relative">
+                  <Search className="size-4 text-muted-foreground absolute start-3 top-1/2 -translate-y-1/2" />
+                  <Input
+                    ref={inputRef}
+                    placeholder="Search Service Subcategories..."
+                    noAutoCapitalize
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    disabled={isLoading}
+                    className="ps-9 w-64"
+                  />
+                  {searchInput.length > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute end-1.5 top-1/2 -translate-y-1/2 h-6 w-6"
+                      onClick={() => {
+                        setSearchInput('');
+                        setSearchQuery('');
+                        setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+                      }}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+
+                {/* Status filter */}
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline">
+                      <Filter className="h-4 w-4 mr-1" />
+                      Status
+                      {selectedStatuses.length > 0 && (
+                        <Badge size="sm" className="ml-1">
+                          {selectedStatuses.length}
+                        </Badge>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-40 p-3" align="start">
+                    <div className="space-y-3">
+                      <div className="text-xs font-medium text-muted-foreground">
+                        Status Filters
+                      </div>
+                      {['active', 'inactive'].map((status) => (
+                        <div key={status} className="flex items-center gap-2.5">
+                          <Checkbox
+                            id={`sc-status-${status}`}
+                            checked={selectedStatuses.includes(status)}
+                            onCheckedChange={(checked) =>
+                              handleStatusChange(checked === true, status)
+                            }
+                          />
+                          <Label
+                            htmlFor={`sc-status-${status}`}
+                            className="grow font-normal capitalize cursor-pointer"
+                          >
+                            {status}
+                          </Label>
+                        </div>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={handleResetFilters}
+                  disabled={
+                    searchInput === '' &&
+                    searchQuery === '' &&
+                    selectedStatuses.length === 0 &&
+                    selectedCategories.length === 0
+                  }
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </Button>
+              </div>
+            </CardHeading>
+
+            {canCreate && (
+              <Button
+                variant="primary"
+                onClick={handleOpenAddModal}
+                disabled={isLoading}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                Add New
+              </Button>
+            )}
+          </CardHeader>
           <CardTable>
             <ScrollArea>
               <DataGridTable />

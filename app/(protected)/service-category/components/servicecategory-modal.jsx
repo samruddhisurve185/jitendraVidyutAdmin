@@ -193,9 +193,21 @@ const ServiceCategoryFormModal = ({
                   <FormControl>
                     <div className="relative">
                       <Avatar
-                        className="h-24 w-24 rounded-lg cursor-pointer"
+                        className={`h-24 w-24 rounded-lg ${
+                          imagePreview ||
+                          (isEditMode &&
+                            category?.image &&
+                            !form.getValues('removeImage')) ||
+                          isLoading
+                            ? ''
+                            : 'cursor-pointer'
+                        }`}
                         onClick={
-                          imagePreview || !form.getValues('removeImage')
+                          imagePreview ||
+                          (isEditMode &&
+                            category?.image &&
+                            !form.getValues('removeImage')) ||
+                          isLoading
                             ? undefined
                             : handleImageUpload
                         }
@@ -293,10 +305,19 @@ const ServiceCategoryFormModal = ({
                     <FormControl>
                       <Input
                         type="number"
-                        min="0"
+                        min="1"
                         step="1"
                         placeholder="1"
                         {...field}
+                        onKeyDown={(e) => {
+                          if (['.', ',', 'e', 'E', '+', '-'].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onChange={(e) => {
+                          const sanitized = e.target.value.replace(/\D/g, '');
+                          field.onChange(sanitized);
+                        }}
                         disabled={isLoading}
                       />
                     </FormControl>

@@ -51,13 +51,11 @@ export function SidebarMenu() {
   const classNames = {
     root: 'lg:ps-1 space-y-3',
     group: 'gap-px',
-    label:
-      'uppercase text-xs font-medium text-muted-foreground/90 pt-2.25 pb-px',
+    label: 'uppercase text-xs font-medium brand-text-muted pt-2.25 pb-px',
     separator: '',
-    item: 'h-8 text-white hover:bg-gray-800 hover:text-gray-300 data-[selected=true]:text-gray-300 data-[selected=true]:bg-gray-800 data-[selected=true]:font-medium',
+    item: 'h-8 brand-menu-item data-[selected=true]:font-medium',
     sub: '',
-    subTrigger:
-      'h-8 text-white hover:bg-gray-800 hover:text-gray-300 data-[selected=true]:text-gray-300 data-[selected=true]:bg-gray-800 data-[selected=true]:font-medium',
+    subTrigger: 'h-8 brand-menu-item data-[selected=true]:font-medium',
     subContent: 'py-0',
     indicator: '',
   };
@@ -225,7 +223,7 @@ export function SidebarMenu() {
   const menuToRender = loading ? menuWithBadges : filteredMenu;
 
   return (
-    <div className="kt-scrollable-y-hover flex grow shrink-0 py-5 px-5 lg:max-h-[calc(100vh-5.5rem)] bg-[#0d0d0d]">
+    <div className="kt-scrollable-y-hover flex grow shrink-0 py-5 px-5 lg:max-h-[calc(100vh-5.5rem)] brand-bg">
       <AccordionMenu
         selectedValue={pathname}
         matchPath={matchPath}

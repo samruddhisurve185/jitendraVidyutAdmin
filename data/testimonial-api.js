@@ -22,6 +22,24 @@ const showSuccess = (message) => {
   );
 };
 
+const showMutationToast = (message, isError = false) => {
+  toast.custom(
+    () => (
+      <Alert
+        variant="mono"
+        icon={isError ? 'error' : 'success'}
+        className="w-80"
+      >
+        <AlertIcon>
+          {isError ? <RiErrorWarningFill /> : <RiCheckboxCircleFill />}
+        </AlertIcon>
+        <AlertTitle>{message}</AlertTitle>
+      </Alert>
+    ),
+    { position: TOASTER_POSITION, ...(isError ? { duration: 5000 } : {}) },
+  );
+};
+
 
 const createTestimonialPayload = async (testimonialData, id) => {
   const imageKey =
@@ -39,6 +57,12 @@ const createTestimonialPayload = async (testimonialData, id) => {
     status: testimonialData.status === 'active',
     isGeneral: testimonialData.category === 'general',
     serviceId: null,
+    fieldId:
+      testimonialData.category === 'service'
+        ? Array.isArray(testimonialData.fieldId)
+          ? testimonialData.fieldId
+          : []
+        : [],
     imageKey,
     profileImageAlt: createImageAlt(
       testimonialData.imageAlt,
@@ -47,6 +71,18 @@ const createTestimonialPayload = async (testimonialData, id) => {
     ...(id && { removeImage: Boolean(testimonialData.removeImage) }),
   };
 };
+
+export const useGetTestimonialServiceOptions = () =>
+  useQuery({
+    queryKey: ['testimonial-service-options'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get('/service/get');
+      return Array.isArray(data?.data) ? data.data : [];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
 
 export const useGetTestimonials = ({
   page = 1,
@@ -93,7 +129,7 @@ export const useCreateTestimonial = () => {
       return response.data;
     },
     onSuccess: () => {
-      showSuccess('Added Successfully!');
+      showSuccess('Updated Successfully!');
       queryClient.invalidateQueries({ queryKey: ['testimonials'] });
     },
     onError: (error) => {
@@ -127,7 +163,7 @@ export const useUpdateTestimonial = () => {
       return response.data;
     },
     onSuccess: () => {
-      showSuccess('Added Successfully!');
+      showSuccess('Updated Successfully!');
       queryClient.invalidateQueries({ queryKey: ['testimonials'] });
     },
     onError: (error) => {

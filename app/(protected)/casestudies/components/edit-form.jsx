@@ -501,7 +501,18 @@ const CaseStudyEditForm = ({ caseStudy }) => {
         <Tabs value={currentTab} onValueChange={setCurrentTab}>
           <TabsList variant="line" size="lg">
             <TabsTrigger value="general">General Details</TabsTrigger>
-            <TabsTrigger value="media">
+            <TabsTrigger
+              value="media"
+              disabled={
+                (watch('name') || '').trim().length < 2 ||
+                (watch('description1') || '')
+                  .replace(/<[^>]*>/g, '')
+                  .replace(/&nbsp;/gi, ' ')
+                  .trim().length === 0 ||
+                !watch('status')
+              }
+              className="disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Media
             </TabsTrigger>
           </TabsList>
@@ -637,7 +648,17 @@ const CaseStudyEditForm = ({ caseStudy }) => {
                       <FormItem>
                         <FormLabel>Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} disabled={isLoading} />
+                          <Input
+                            type="date"
+                            min={new Date(
+                              Date.now() -
+                                new Date().getTimezoneOffset() * 60000,
+                            )
+                              .toISOString()
+                              .split('T')[0]}
+                            {...field}
+                            disabled={isLoading}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

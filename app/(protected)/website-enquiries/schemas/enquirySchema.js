@@ -2,10 +2,16 @@ import { z } from 'zod';
 
 export const ENQUIRY_STATUSES = [
   'New',
-  'In Progress',
-  'Resolved',
+  'Inprogress',
+  'Not-Intrested',
+  'Won',
   'Closed',
-  'Cancelled',
+];
+
+export const ENQUIRY_NO_FOLLOWUP_STATUSES = [
+  'Won',
+  'Not-Intrested',
+  'Closed',
 ];
 
 export const ENQUIRY_DURATIONS = [
@@ -29,7 +35,10 @@ export const EnquiryStatusUpdateSchema = z.object({
     .trim()
     .max(1000, { message: 'Admin remark must be less than 1000 characters' })
     .optional()
-    .default(''),
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Admin remark must be at least 2 characters',
+    }),
 });
 
 export const EnquiryAddSchema = z.object({
@@ -37,11 +46,13 @@ export const EnquiryAddSchema = z.object({
     .string()
     .trim()
     .nonempty({ message: 'First name is required' })
+    .min(2, { message: 'First name must be at least 2 characters' })
     .max(60, { message: 'First name must be less than 60 characters' }),
   lastName: z
     .string()
     .trim()
     .nonempty({ message: 'Last name is required' })
+    .min(2, { message: 'Last name must be at least 2 characters' })
     .max(60, { message: 'Last name must be less than 60 characters' }),
   countryCode: z
     .string()
@@ -68,13 +79,23 @@ export const EnquiryAddSchema = z.object({
     .string()
     .trim()
     .nonempty({ message: 'Subject is required' })
+    .min(2, { message: 'Subject must be at least 2 characters' })
     .max(150, { message: 'Subject must be less than 150 characters' }),
   message: z
     .string()
     .trim()
     .nonempty({ message: 'Message is required' })
+    .min(2, { message: 'Message must be at least 2 characters' })
     .max(2000, { message: 'Message must be less than 2000 characters' }),
   status: z.enum(ENQUIRY_STATUSES).default('New'),
   followupdate: z.string().trim().optional().default(''),
-  adminRemark: z.string().trim().max(1000).optional().default(''),
+  adminRemark: z
+    .string()
+    .trim()
+    .max(1000)
+    .optional()
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Admin remark must be at least 2 characters',
+    }),
 });

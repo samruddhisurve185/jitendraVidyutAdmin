@@ -237,7 +237,17 @@ const TeamMemberFormModal = ({
                       <FormLabel className="mb-2">Profile Image</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Avatar className="h-22 w-22 cursor-pointer rounded-lg">
+                          <Avatar
+                            className={cn(
+                              'h-22 w-22 rounded-lg',
+                              !hasImage && !isLoading && 'cursor-pointer',
+                            )}
+                            onClick={
+                              hasImage || isLoading
+                                ? undefined
+                                : handleImageUpload
+                            }
+                          >
                             <AvatarImage
                               src={imagePreview || undefined}
                               alt={
@@ -352,9 +362,7 @@ const TeamMemberFormModal = ({
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          Email <span className="text-red-500">*</span>
-                        </FormLabel>
+                        <FormLabel>Email</FormLabel>
                         <FormControl>
                           <Input
                             type="email"
@@ -375,9 +383,7 @@ const TeamMemberFormModal = ({
                     name="phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          Phone <span className="text-red-500">*</span>
-                        </FormLabel>
+                        <FormLabel>Phone</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="Enter phone number"
@@ -517,6 +523,14 @@ const TeamMemberFormModal = ({
                           placeholder="https://linkedin.com/in/..."
                           {...field}
                           value={field.value || ''}
+                          onChange={(e) => {
+                            field.onChange(e.target.value);
+                            form.trigger([
+                              'linkedinLink',
+                              'othersocialMediaLink1',
+                              'othersocialMediaLink2',
+                            ]);
+                          }}
                           disabled={isLoading}
                         />
                       </FormControl>
@@ -538,6 +552,14 @@ const TeamMemberFormModal = ({
                           placeholder="https://..."
                           {...field}
                           value={field.value || ''}
+                          onChange={(e) => {
+                            field.onChange(e.target.value);
+                            form.trigger([
+                              'linkedinLink',
+                              'othersocialMediaLink1',
+                              'othersocialMediaLink2',
+                            ]);
+                          }}
                           disabled={isLoading}
                         />
                       </FormControl>
@@ -559,6 +581,14 @@ const TeamMemberFormModal = ({
                           placeholder="https://..."
                           {...field}
                           value={field.value || ''}
+                          onChange={(e) => {
+                            field.onChange(e.target.value);
+                            form.trigger([
+                              'linkedinLink',
+                              'othersocialMediaLink1',
+                              'othersocialMediaLink2',
+                            ]);
+                          }}
                           disabled={isLoading}
                         />
                       </FormControl>

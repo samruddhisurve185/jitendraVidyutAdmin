@@ -156,26 +156,32 @@ export default function SummernoteEditor({
   const isInitialized = useRef(false);
   const currentSummernoteValue = useRef('');
   const summernoteInstance = useRef(null);
+  const onChangeRef = useRef(onChange);
+  const onBlurRef = useRef(onBlur);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    onBlurRef.current = onBlur;
+  }, [onBlur]);
 
   // Memoize the onChange handler for Summernote's internal changes
-  const handleEditorChange = useCallback(
-    (contents) => {
-      // Update our internal ref for Summernote's content
-      currentSummernoteValue.current = contents;
-      // Propagate the change to react-hook-form
-      if (onChange) {
-        onChange(contents);
-      }
-    },
-    [onChange],
-  );
+  const handleEditorChange = useCallback((contents) => {
+    if (contents === currentSummernoteValue.current) return;
+    currentSummernoteValue.current = contents;
+    if (onChangeRef.current) {
+      onChangeRef.current(contents);
+    }
+  }, []);
 
   // Memoize the onBlur handler for Summernote
   const handleEditorBlur = useCallback(() => {
-    if (onBlur) {
-      onBlur(); // Call react-hook-form's onBlur
+    if (onBlurRef.current) {
+      onBlurRef.current();
     }
-  }, [onBlur]);
+  }, []);
 
   useEffect(() => {
     // Only initialize Summernote once

@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/sonner';
 import '@/css/styles.css';
 import '@/components/keenicons/assets/styles.css';
 import { AuthProvider } from '@/providers/auth-provider';
+import { BrandingProvider } from '@/providers/branding-provider';
 import { I18nProvider } from '@/providers/i18n-provider';
 import { ModulesProvider } from '@/providers/modules-provider';
 import { QueryProvider } from '@/providers/query-provider';
@@ -41,22 +42,24 @@ export default async function RootLayout({ children }) {
         )}
       >
         <QueryProvider>
-          <AuthProvider>
-            <SocketProvider>
-              <SettingsProvider>
-                <ThemeProvider>
-                  <I18nProvider>
-                    <TooltipsProvider>
-                      {/* <ModulesProvider> */}
-                      <Suspense>{children}</Suspense>
-                      <Toaster />
-                      {/* </ModulesProvider> */}
-                    </TooltipsProvider>
-                  </I18nProvider>
-                </ThemeProvider>
-              </SettingsProvider>
-            </SocketProvider>
-          </AuthProvider>
+          <BrandingProvider>
+            <AuthProvider>
+              <SocketProvider>
+                <SettingsProvider>
+                  <ThemeProvider>
+                    <I18nProvider>
+                      <TooltipsProvider>
+                        {/* <ModulesProvider> */}
+                        <Suspense>{children}</Suspense>
+                        <Toaster />
+                        {/* </ModulesProvider> */}
+                      </TooltipsProvider>
+                    </I18nProvider>
+                  </ThemeProvider>
+                </SettingsProvider>
+              </SocketProvider>
+            </AuthProvider>
+          </BrandingProvider>
         </QueryProvider>
       </body>
     </html>

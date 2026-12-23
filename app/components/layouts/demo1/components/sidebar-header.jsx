@@ -4,11 +4,15 @@ import Link from 'next/link';
 import { ChevronFirst } from 'lucide-react';
 import { toAbsoluteUrl } from '@/lib/helpers';
 import { cn } from '@/lib/utils';
+import { useBranding } from '@/providers/branding-provider';
 import { useSettings } from '@/providers/settings-provider';
 import { Button } from '@/components/ui/button';
 
 export function SidebarHeader() {
+  // const { settings, storeOption } = useSettings();
+
   const { settings, storeOption } = useSettings();
+  const { branding } = useBranding();
 
   const handleToggleClick = () => {
     storeOption(
@@ -18,7 +22,7 @@ export function SidebarHeader() {
   };
 
   return (
-    <div className="sidebar-header hidden bg-[#050505] lg:flex items-center relative justify-between px-3 lg:px-6 shrink-0 border-b border-[#ffffff]-200 dark:border-gray-700 h-12">
+    <div className="sidebar-header hidden brand-bg brand-border lg:flex items-center relative justify-between px-3 lg:px-6 shrink-0 border-b h-12">
       <Link href="/">
         {/* <div className="dark:hidden">
           <div className="flex items-center gap-3">
@@ -34,7 +38,7 @@ export function SidebarHeader() {
             alt="Mini Logo"
           />
         </div> */}
-        <div className="dark:hidden">
+        {/* <div className="dark:hidden">
           <div className="flex items-center gap-3">
             <span className="default-logo h-[30px] max-w-none text-xl font-bold text-white">
               MASTER
@@ -43,7 +47,29 @@ export function SidebarHeader() {
           <span className="small-logo h-[22px] max-w-none text-sm font-semibold text-white">
             MASTER
           </span>
-        </div>
+        </div> */}
+        {branding.sidebarLogo ? (
+          <img
+            src={branding.sidebarLogo}
+            className="default-logo h-[40px] max-w-[180px] object-contain"
+            alt="Logo"
+          />
+        ) : (
+          <span className="default-logo h-[30px] max-w-none text-xl font-bold brand-text">
+            MASTER
+          </span>
+        )}
+        {branding.smallSidebarLogo ? (
+          <img
+            src={branding.smallSidebarLogo}
+            className="small-logo h-[22px] max-w-none object-contain"
+            alt="Mini Logo"
+          />
+        ) : (
+          <span className="small-logo h-[22px] max-w-none text-sm font-semibold brand-text">
+            MASTER
+          </span>
+        )}
         <div className="hidden dark:block">
           <img
             src={'/media/icon.jpg'}

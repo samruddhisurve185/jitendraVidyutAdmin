@@ -531,7 +531,17 @@ const DocumentFormModal = ({
                     <FormItem>
                       <FormLabel>Date</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} disabled={isLoading} />
+                        <Input
+                          type="date"
+                          min={new Date(
+                            Date.now() -
+                              new Date().getTimezoneOffset() * 60000,
+                          )
+                            .toISOString()
+                            .split('T')[0]}
+                          {...field}
+                          disabled={isLoading}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

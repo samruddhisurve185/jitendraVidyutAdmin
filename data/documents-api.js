@@ -21,6 +21,24 @@ const showSuccess = (message) => {
   );
 };
 
+const showMutationToast = (message, isError = false) => {
+  toast.custom(
+    () => (
+      <Alert
+        variant="mono"
+        icon={isError ? 'error' : 'success'}
+        className="w-80"
+      >
+        <AlertIcon>
+          {isError ? <RiErrorWarningFill /> : <RiCheckboxCircleFill />}
+        </AlertIcon>
+        <AlertTitle>{message}</AlertTitle>
+      </Alert>
+    ),
+    { position: TOASTER_POSITION, ...(isError ? { duration: 5000 } : {}) },
+  );
+};
+
 
 const inferDocumentMimeType = (file) => {
   if (!file) return '';

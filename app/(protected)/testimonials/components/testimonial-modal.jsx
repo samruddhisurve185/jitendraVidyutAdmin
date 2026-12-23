@@ -4,20 +4,39 @@ import { useEffect, useState } from 'react';
 import { FILE_MESSAGES, FILE_SIZES } from '@/constants/fileConstants';
 import {
   useCreateTestimonial,
+  useGetTestimonialServiceOptions,
   useUpdateTestimonial,
 } from '@/data/testimonial-api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RiErrorWarningFill } from '@remixicon/react';
-import { Image, Pencil, Star, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Image,
+  Pencil,
+  PlusCircle,
+  Star,
+  X,
+} from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
 import { createImageAlt } from '@/lib/helpers';
 import { resolveFileUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
+import { usePermission } from '@/hooks/use-permission';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
 import {
   Dialog,
   DialogClose,
@@ -36,6 +55,12 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -50,10 +75,20 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
   const [imagePreview, setImagePreview] = useState(null);
   const [hoveredStar, setHoveredStar] = useState(0);
   const [isImageAltEdited, setIsImageAltEdited] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const isEditMode = mode === 'edit';
   const createMutation = useCreateTestimonial();
   const updateMutation = useUpdateTestimonial();
   const isLoading = createMutation.isPending || updateMutation.isPending;
+
+  const { permissions } = usePermission();
+  const canAddService = permissions.includes('add-websitemanagement-services');
+
+  const {
+    data: serviceOptions = [],
+    isLoading: isServicesLoading,
+    refetch: refetchServices,
+  } = useGetTestimonialServiceOptions();
 
   const form = useForm({
     resolver: zodResolver(TestimonialSchema),
@@ -64,6 +99,7 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
       status: 'active',
       location: '',
       category: 'general',
+      fieldId: [],
       comment: '',
       profileImage: null,
       imageAlt: '',
@@ -72,12 +108,28 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
     mode: 'onChange',
   });
 
+  const selectedCategory = form.watch('category');
+  const selectedFieldIds = form.watch('fieldId') || [];
+
+  useEffect(() => {
+    const handleFocus = () => {
+      refetchServices();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [refetchServices]);
+
   useEffect(() => {
     if (!open) return;
 
     if (isEditMode && testimonial) {
       const defaultAlt = createImageAlt(testimonial.name || '');
       const existingAlt = testimonial.profileImageAlt || '';
+      const existingFieldIds = Array.isArray(testimonial.fieldId)
+        ? testimonial.fieldId.map((id) => String(id))
+        : testimonial.fieldId
+          ? [String(testimonial.fieldId)]
+          : [];
       form.reset({
         name: testimonial.name || '',
         rating: Number(testimonial.rating) || 0,
@@ -90,6 +142,7 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
         status: testimonial.status ? 'active' : 'inactive',
         location: testimonial.location || '',
         category: testimonial.isGeneral ? 'general' : 'service',
+        fieldId: testimonial.isGeneral ? [] : existingFieldIds,
         comment: testimonial.comment || '',
         profileImage: null,
         imageAlt: existingAlt || defaultAlt,
@@ -112,6 +165,7 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
         status: 'active',
         location: '',
         category: 'general',
+        fieldId: [],
         comment: '',
         profileImage: null,
         imageAlt: '',
@@ -171,6 +225,27 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
 
   const handleCategoryChange = (category) => {
     form.setValue('category', category, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    if (category === 'general') {
+      form.setValue('fieldId', [], {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    } else {
+      form.trigger('fieldId');
+    }
+  };
+
+  const toggleServiceSelection = (serviceId) => {
+    const idStr = String(serviceId);
+    const current = form.getValues('fieldId') || [];
+    const exists = current.includes(idStr);
+    const next = exists
+      ? current.filter((id) => id !== idStr)
+      : [...current, idStr];
+    form.setValue('fieldId', next, {
       shouldValidate: true,
       shouldDirty: true,
     });
@@ -234,7 +309,17 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
                         <FormControl>
                           <div className="flex flex-col items-center gap-3">
                             <div className="relative">
-                              <Avatar className="h-25 w-25 rounded-lg">
+                              <Avatar
+                                className={cn(
+                                  'h-25 w-25 rounded-lg',
+                                  !hasImage && !isLoading && 'cursor-pointer',
+                                )}
+                                onClick={
+                                  hasImage || isLoading
+                                    ? undefined
+                                    : handleImageUpload
+                                }
+                              >
                                 <AvatarImage
                                   src={imagePreview || undefined}
                                   alt={form.watch('imageAlt') || 'Testimonial'}
@@ -364,9 +449,14 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
                             step="1"
                             placeholder="Enter sequence"
                             value={field.value === 0 ? '' : field.value}
+                            onKeyDown={(e) => {
+                              if (['.', ',', 'e', 'E', '+', '-'].includes(e.key)) {
+                                e.preventDefault();
+                              }
+                            }}
                             onChange={(event) => {
-                              const { value } = event.target;
-                              field.onChange(Number(value));
+                              const sanitized = event.target.value.replace(/\D/g, '');
+                              field.onChange(sanitized === '' ? 0 : Number(sanitized));
                             }}
                             onBlur={field.onBlur}
                             name={field.name}
@@ -407,6 +497,175 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
                     )}
                   />
                 </div>
+
+                {selectedCategory === 'service' && (
+                  <FormField
+                    control={form.control}
+                    name="fieldId"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel>
+                          Services <span className="text-red-500">*</span>
+                        </FormLabel>
+                        <Popover
+                          open={servicesOpen}
+                          onOpenChange={setServicesOpen}
+                        >
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                role="combobox"
+                                disabled={isLoading || isServicesLoading}
+                                className={cn(
+                                  'w-full justify-between font-normal h-9 overflow-hidden',
+                                  selectedFieldIds.length === 0 &&
+                                    'text-muted-foreground',
+                                )}
+                                title={selectedFieldIds
+                                  .map(
+                                    (id) =>
+                                      serviceOptions.find(
+                                        (s) => String(s._id) === String(id),
+                                      )?.title || '',
+                                  )
+                                  .filter(Boolean)
+                                  .join(', ')}
+                              >
+                                {isServicesLoading ? (
+                                  <span className="truncate flex-1 text-left">
+                                    Loading services...
+                                  </span>
+                                ) : selectedFieldIds.length > 0 ? (
+                                  <div className="flex flex-nowrap items-center gap-1.5 text-left min-w-0 flex-1 overflow-hidden">
+                                    {selectedFieldIds.slice(0, 2).map((id) => {
+                                      const srv = serviceOptions.find(
+                                        (s) => String(s._id) === String(id),
+                                      );
+                                      return (
+                                        <Badge
+                                          key={id}
+                                          variant="outline"
+                                          className="inline-flex items-center gap-1 pr-1 font-normal min-w-0 shrink"
+                                        >
+                                          <span className="truncate max-w-[120px]">
+                                            {srv?.title || 'Service'}
+                                          </span>
+                                          <span
+                                            role="button"
+                                            tabIndex={0}
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              toggleServiceSelection(id);
+                                            }}
+                                            onKeyDown={(e) => {
+                                              if (
+                                                e.key === 'Enter' ||
+                                                e.key === ' '
+                                              ) {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                toggleServiceSelection(id);
+                                              }
+                                            }}
+                                            className="rounded-full p-0.5 hover:bg-muted cursor-pointer shrink-0"
+                                            aria-label={`Remove ${srv?.title || 'service'}`}
+                                          >
+                                            <X className="h-3 w-3" />
+                                          </span>
+                                        </Badge>
+                                      );
+                                    })}
+                                    {selectedFieldIds.length > 2 && (
+                                      <Badge
+                                        variant="outline"
+                                        className="px-1.5 font-normal shrink-0"
+                                      >
+                                        ...
+                                      </Badge>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="truncate flex-1 text-left">
+                                    Select Services
+                                  </span>
+                                )}
+                                <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className="w-[360px] p-0"
+                            align="start"
+                            side="bottom"
+                            sideOffset={4}
+                            avoidCollisions={false}
+                          >
+                            <Command>
+                              <CommandInput
+                                placeholder="Search Services..."
+                                className="h-9"
+                              />
+                              <CommandList className="max-h-[200px] overflow-y-auto overscroll-contain">
+                                <ScrollArea>
+                                  <CommandEmpty className="py-6 text-center text-sm">
+                                    No service found.
+                                  </CommandEmpty>
+                                  <CommandGroup>
+                                    {canAddService && (
+                                      <CommandItem
+                                        onSelect={() => {
+                                          window.open(
+                                            '/services/add',
+                                            '_blank',
+                                            'noopener,noreferrer',
+                                          );
+                                          setServicesOpen(false);
+                                        }}
+                                        className="text-primary cursor-pointer"
+                                      >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Add New
+                                      </CommandItem>
+                                    )}
+                                    {serviceOptions.map((srv) => {
+                                      const isSelected =
+                                        selectedFieldIds.includes(
+                                          String(srv._id),
+                                        );
+                                      return (
+                                        <CommandItem
+                                          value={srv.title}
+                                          key={srv._id}
+                                          onSelect={() =>
+                                            toggleServiceSelection(srv._id)
+                                          }
+                                        >
+                                          <Check
+                                            className={cn(
+                                              'mr-2 h-4 w-4 text-primary',
+                                              isSelected
+                                                ? 'opacity-100'
+                                                : 'opacity-0',
+                                            )}
+                                          />
+                                          {srv.title}
+                                        </CommandItem>
+                                      );
+                                    })}
+                                  </CommandGroup>
+                                </ScrollArea>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
               </div>
             </div>
 

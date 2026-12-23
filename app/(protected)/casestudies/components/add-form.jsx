@@ -397,6 +397,14 @@ const CaseStudyAddForm = () => {
   };
 
   const hasMainImage = Boolean(imagePreview);
+  const generalName = (watch('name') || '').trim();
+  const generalDesc1 = (watch('description1') || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .trim();
+  const generalStatus = watch('status');
+  const isGeneralValid =
+    generalName.length >= 2 && generalDesc1.length > 0 && Boolean(generalStatus);
 
   return (
     <Form {...form}>
@@ -407,7 +415,11 @@ const CaseStudyAddForm = () => {
         <Tabs value={currentTab} onValueChange={setCurrentTab}>
           <TabsList variant="line" size="lg">
             <TabsTrigger value="general">General Details</TabsTrigger>
-            <TabsTrigger value="media">
+            <TabsTrigger
+              value="media"
+              disabled={!isGeneralValid}
+              className="disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Media 
             </TabsTrigger>
           </TabsList>
@@ -544,7 +556,17 @@ const CaseStudyAddForm = () => {
                       <FormItem>
                         <FormLabel>Date</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} disabled={isLoading} />
+                          <Input
+                            type="date"
+                            min={new Date(
+                              Date.now() -
+                                new Date().getTimezoneOffset() * 60000,
+                            )
+                              .toISOString()
+                              .split('T')[0]}
+                            {...field}
+                            disabled={isLoading}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

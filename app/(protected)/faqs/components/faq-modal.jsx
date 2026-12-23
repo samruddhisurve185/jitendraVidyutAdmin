@@ -1,11 +1,26 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useCreateFaq, useUpdateFaq } from '@/data/faq-api';
+import { useEffect, useState } from 'react';
+import {
+  useCreateFaq,
+  useGetFaqBlogOptions,
+  useGetFaqServiceOptions,
+  useUpdateFaq,
+} from '@/data/faq-api';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, ChevronDown, PlusCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { cn } from '@/lib/utils';
 import { usePermission } from '@/hooks/use-permission';
 import { Button } from '@/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
 import {
   Dialog,
   DialogClose,
@@ -24,6 +39,12 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -36,12 +57,15 @@ import { FaqSchema } from '../schemas/faqSchema';
 
 const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
   const isEditMode = mode === 'edit';
+  const [targetOpen, setTargetOpen] = useState(false);
   const createFaqMutation = useCreateFaq();
   const updateFaqMutation = useUpdateFaq();
   const isLoading = createFaqMutation.isPending || updateFaqMutation.isPending;
   const { permissions } = usePermission();
   const canUpdate = permissions.includes('update-contentmanagement-faqs');
   const canAdd = permissions.includes('add-contentmanagement-faqs');
+  const canAddService = permissions.includes('add-websitemanagement-services');
+  const canAddBlog = permissions.includes('add-contentmanagement-blogs');
 
   const form = useForm({
     resolver: zodResolver(FaqSchema),
@@ -51,16 +75,56 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
       sequence: '',
       status: 'active',
       faqType: 'general',
+      fieldId: '',
     },
     mode: 'onChange',
   });
+
+  const faqType = form.watch('faqType');
+  const fieldId = form.watch('fieldId');
+
+  const {
+    data: serviceOptions = [],
+    isLoading: isServicesLoading,
+    refetch: refetchServices,
+  } = useGetFaqServiceOptions();
+  const {
+    data: blogOptions = [],
+    isLoading: isBlogsLoading,
+    refetch: refetchBlogs,
+  } = useGetFaqBlogOptions();
+
+  const targetOptions =
+    faqType === 'service'
+      ? serviceOptions
+      : faqType === 'blog'
+        ? blogOptions
+        : [];
+  const isTargetLoading =
+    faqType === 'service'
+      ? isServicesLoading
+      : faqType === 'blog'
+        ? isBlogsLoading
+        : false;
+  const selectedTargetName =
+    targetOptions.find((item) => String(item._id) === String(fieldId))?.title ||
+    '';
+
+  useEffect(() => {
+    const handleFocus = () => {
+      refetchServices();
+      refetchBlogs();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [refetchServices, refetchBlogs]);
 
   useEffect(() => {
     if (!open) return;
 
     if (isEditMode && faq) {
       const validTypes = ['home', 'general', 'service', 'blog'];
-      const faqType = validTypes.includes(faq.type)
+      const initialFaqType = validTypes.includes(faq.type)
         ? faq.type
         : faq.isGeneral
           ? 'general'
@@ -71,7 +135,11 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
         answer: faq.answer || '',
         sequence: faq.sequence || '',
         status: faq.status ? 'active' : 'inactive',
-        faqType,
+        faqType: initialFaqType,
+        fieldId:
+          ['service', 'blog'].includes(initialFaqType) && faq.fieldId
+            ? String(faq.fieldId)
+            : '',
       });
       return;
     }
@@ -82,6 +150,7 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
       sequence: '',
       status: 'active',
       faqType: 'general',
+      fieldId: '',
     });
   }, [open, faq, isEditMode, form]);
 
@@ -93,7 +162,9 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
         sequence: values.sequence,
         status: values.status,
         type: values.faqType,
-        fieldId: null,
+        fieldId: ['service', 'blog'].includes(values.faqType)
+          ? values.fieldId || null
+          : null,
       };
 
       if (isEditMode) {
@@ -193,11 +264,17 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
                           type="number"
                           min={1}
                           max={999}
+                          step={1}
                           placeholder="Enter Sequence"
                           disabled={isLoading}
+                          onKeyDown={(e) => {
+                            if (['.', ',', 'e', 'E', '+', '-'].includes(e.key)) {
+                              e.preventDefault();
+                            }
+                          }}
                           onChange={(event) => {
-                            const value = event.target.value;
-                            field.onChange(value === '' ? '' : parseInt(value));
+                            const value = event.target.value.replace(/\D/g, '');
+                            field.onChange(value === '' ? '' : parseInt(value, 10));
                           }}
                           value={field.value === 0 ? '' : field.value}
                         />
@@ -218,7 +295,10 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
                         FAQ Type <span className="text-red-500">*</span>
                       </FormLabel>
                       <Select
-                        onValueChange={field.onChange}
+                        onValueChange={(val) => {
+                          field.onChange(val);
+                          form.setValue('fieldId', '', { shouldValidate: true });
+                        }}
                         value={field.value}
                         disabled={isLoading}
                       >
@@ -239,6 +319,114 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
                   )}
                 />
               </div>
+
+              {(faqType === 'service' || faqType === 'blog') && (
+                <div className="col-span-12">
+                  <FormField
+                    control={form.control}
+                    name="fieldId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {faqType === 'service' ? 'Service' : 'Blog'}{' '}
+                          <span className="text-red-500">*</span>
+                        </FormLabel>
+                        <Popover open={targetOpen} onOpenChange={setTargetOpen}>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                role="combobox"
+                                disabled={isLoading || isTargetLoading}
+                                className={cn(
+                                  'w-full justify-between font-normal',
+                                  !field.value && 'text-muted-foreground',
+                                )}
+                              >
+                                {isTargetLoading
+                                  ? `Loading ${faqType === 'service' ? 'services' : 'blogs'}...`
+                                  : selectedTargetName ||
+                                    `Select ${faqType === 'service' ? 'Service' : 'Blog'}`}
+                                <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className="w-[360px] p-0"
+                            align="start"
+                            side="bottom"
+                            sideOffset={4}
+                            avoidCollisions={false}
+                          >
+                            <Command>
+                              <CommandInput
+                                placeholder={`Search ${faqType === 'service' ? 'Services' : 'Blogs'}...`}
+                                className="h-9"
+                              />
+                              <CommandList className="max-h-[200px] overflow-y-auto overscroll-contain">
+                                <ScrollArea>
+                                  <CommandEmpty className="py-6 text-center text-sm">
+                                    No {faqType === 'service' ? 'service' : 'blog'} found.
+                                  </CommandEmpty>
+                                  <CommandGroup>
+                                    {(faqType === 'service'
+                                      ? canAddService
+                                      : canAddBlog) && (
+                                      <CommandItem
+                                        onSelect={() => {
+                                          window.open(
+                                            faqType === 'service'
+                                              ? '/services/add'
+                                              : '/blogs/add',
+                                            '_blank',
+                                            'noopener,noreferrer',
+                                          );
+                                          setTargetOpen(false);
+                                        }}
+                                        className="text-primary cursor-pointer"
+                                      >
+                                        <PlusCircle className="mr-2 h-4 w-4" />
+                                        Add New
+                                      </CommandItem>
+                                    )}
+                                    {targetOptions.map((item) => (
+                                      <CommandItem
+                                        value={item.title}
+                                        key={item._id}
+                                        onSelect={() => {
+                                          form.setValue(
+                                            'fieldId',
+                                            String(item._id),
+                                            { shouldValidate: true },
+                                          );
+                                          setTargetOpen(false);
+                                        }}
+                                      >
+                                        <Check
+                                          className={cn(
+                                            'mr-2 h-4 w-4 text-primary',
+                                            String(item._id) ===
+                                              String(field.value)
+                                              ? 'opacity-100'
+                                              : 'opacity-0',
+                                          )}
+                                        />
+                                        {item.title}
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
+                                </ScrollArea>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
 
               <div className="col-span-12">
                 <FormField

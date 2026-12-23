@@ -14,6 +14,30 @@ import {
  * Hook to fetch FAQs with pagination and search
  * Handles Active/Inactive status filters (converts to true/false for API)
  */
+export const useGetFaqServiceOptions = () =>
+  useQuery({
+    queryKey: ['faq-service-options'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get('/service/get');
+      return Array.isArray(data?.data) ? data.data : [];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+
+export const useGetFaqBlogOptions = () =>
+  useQuery({
+    queryKey: ['faq-blog-options'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get('/blog/get');
+      return Array.isArray(data?.data) ? data.data : [];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+
 export const useGetFaqs = ({
   page = 1,
   limit = 10,

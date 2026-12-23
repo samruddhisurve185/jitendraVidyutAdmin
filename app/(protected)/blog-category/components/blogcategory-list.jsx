@@ -179,20 +179,6 @@ const BlogCategoryList = () => {
         },
       },
       {
-        accessorKey: 'imageAlt',
-        header: 'Image Alt',
-        size: 200,
-        cell: ({ row }) => (
-          <span className="text-sm text-muted-foreground break-all">
-            {row.original.imageAlt || '-'}
-          </span>
-        ),
-        meta: {
-          skeleton: <Skeleton className="h-4 w-32" />,
-          cellClassName: 'border-r',
-        },
-      },
-      {
         accessorKey: 'sequence',
         header: 'Sequence',
         size: 100,

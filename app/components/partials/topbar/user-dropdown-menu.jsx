@@ -11,10 +11,12 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/providers/auth-provider';
+import { useBranding } from '@/providers/branding-provider';
 
 export function UserDropdownMenu({ trigger }) {
   const [imageError, setImageError] = useState(false);
   const { user, logout } = useAuth();
+  const { branding } = useBranding();
   const { theme, setTheme } = useTheme();
 
   if (!user) return null;
@@ -43,11 +45,15 @@ export function UserDropdownMenu({ trigger }) {
                 alt={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`}
                 width={36}
                 height={36}
-                className="rounded-full border border-border object-cover h-9 w-9"
+                className="rounded-full border-2 object-cover h-9 w-9"
+                style={{ borderColor: 'var(--brand-sidebar-text, #000000)' }}
                 onError={() => setImageError(true)}
               />
-            ) : (
-              <div className="w-9 h-9 rounded-full border border-border p-1 flex items-center justify-center bg-primary text-white">
+            ) :  (
+              <div
+                className="w-9 h-9 rounded-full border-2 p-1 flex items-center justify-center bg-primary text-primary-foreground"
+                style={{ borderColor: 'var(--brand-sidebar-text, #000000)' }}
+              >
                 {initials || 'KZ'}
               </div>
             )}

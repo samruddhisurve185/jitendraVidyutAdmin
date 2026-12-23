@@ -75,7 +75,7 @@ const OtpInput = forwardRef(({ value, setValue }, ref) => {
   };
 
   return (
-    <div className="flex gap-3 justify-center" onPaste={handlePaste}>
+    <div className="flex gap-2 justify-center" onPaste={handlePaste}>
       {value.map((digit, index) => (
         <input
           key={index}
@@ -85,7 +85,7 @@ const OtpInput = forwardRef(({ value, setValue }, ref) => {
           inputMode="numeric"
           onChange={(e) => handleChange(e, index)}
           onKeyDown={(e) => handleKeyDown(e, index)}
-          className="w-12 h-12 text-center rounded-xl bg-white/10 text-white text-lg outline-none focus:ring-2 focus:ring-white"
+          className="brand-glass-input w-11 h-11 text-center rounded-xl text-lg font-semibold outline-none transition-all"
         />
       ))}
     </div>
