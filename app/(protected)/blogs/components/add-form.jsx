@@ -504,7 +504,17 @@ export default function BlogAddForm() {
               {/* Cover Image + Status + Publish Date */}
               <div className="col-span-12 md:col-span-3 flex flex-col items-center justify-start gap-4 border-b md:border-b-0 md:border-r pb-6 md:pb-0 md:pr-6">
                 <PencilImageUpload
-                  label="Cover Image"
+                  label={
+                    <span className="flex flex-col items-center gap-0.5 text-center">
+                      <span>Cover Image</span>
+                      <span className="text-[11px] font-normal text-muted-foreground">
+                        Recommended image size: 1400 × 700 px
+                      </span>
+                      <span className="text-[11px] font-normal text-muted-foreground">
+                        Aspect Ratio: 2:1
+                      </span>
+                    </span>
+                  }
                   src={coverPreview}
                   alt={watch('coverImageAlt') || blogTitle || 'Cover Image'}
                   disabled={isLoading}

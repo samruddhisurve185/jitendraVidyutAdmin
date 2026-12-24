@@ -277,6 +277,15 @@ function Input({
   maxLength = 3000,
   ...props
 }) {
+  const normalizedType = String(type || '').toLowerCase();
+  const fieldHint = `${props.name || ''} ${props.id || ''} ${props.autoComplete || ''} ${props.placeholder || ''}`.toLowerCase();
+  const isEmailOrPassword =
+    normalizedType === 'email' ||
+    normalizedType === 'password' ||
+    /\b(email|e-mail|password|passcode|passwd|pwd)\b/.test(fieldHint) ||
+    /email|password/.test(String(props.name || '').toLowerCase()) ||
+    /email|password/.test(String(props.id || '').toLowerCase());
+
   const handleChange = (e) => {
     let value = e.target.value;
     if (numOnly) {
@@ -284,9 +293,14 @@ function Input({
       value = value.replace(/\D/g, "");
     }
 
-    const excludedTypes = ["password", "email", "file"];
+    const excludedTypes = ["password", "email", "file", "url", "number"];
 
-    if (!numOnly && !noAutoCapitalize && !excludedTypes.includes(type)) {
+    if (
+      !numOnly &&
+      !noAutoCapitalize &&
+      !excludedTypes.includes(normalizedType) &&
+      !isEmailOrPassword
+    ) {
       value = value.replace(/^\s+/, "");
 
       if (value.length > 0 && value[0] !== value[0].toUpperCase()) {
@@ -305,6 +319,7 @@ function Input({
     <input
       data-slot="input"
       type={type}
+      autoCapitalize={isEmailOrPassword ? 'none' : props.autoCapitalize}
       className={cn(inputVariants({ size }), className)}
       {...props}
       onChange={handleChange}

@@ -93,6 +93,9 @@ const EMPTY_VALUES = {
   removeSidebarLogo: false,
   removeSmallSidebarLogo: false,
   removeFavicon: false,
+  googleAnalytics4: '',
+  metaPixel: '',
+  googleTagManager: '',
 };
 
 const EMPTY_PREVIEWS = {
@@ -233,6 +236,9 @@ const BrandingFormModal = ({
           normalizeHex(branding.sidebarTextColor) ||
           DEFAULT_BRANDING.sidebarTextColor,
         status: branding.isActive ? 'active' : 'inactive',
+        googleAnalytics4: branding.googleAnalytics4 || '',
+        metaPixel: branding.metaPixel || '',
+        googleTagManager: branding.googleTagManager || '',
       });
       setPreviews({
         loginLogo: resolveFileUrl(branding.loginLogo) || null,
@@ -426,6 +432,68 @@ const BrandingFormModal = ({
                 />
               ))}
             </div>
+
+            {isEditMode && (
+              <>
+                <hr className="border-border" />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <FormField
+                    control={form.control}
+                    name="googleAnalytics4"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Google Analytics 4</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g. G-XXXXXXXXXX"
+                            noAutoCapitalize
+                            {...field}
+                            disabled={isLoading}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="metaPixel"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Meta Pixel</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter Meta Pixel ID"
+                            noAutoCapitalize
+                            {...field}
+                            disabled={isLoading}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="googleTagManager"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Google Tag Manager</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g. GTM-XXXXXXX"
+                            noAutoCapitalize
+                            {...field}
+                            disabled={isLoading}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </>
+            )}
 
             <DialogFooter>
               <DialogClose asChild>

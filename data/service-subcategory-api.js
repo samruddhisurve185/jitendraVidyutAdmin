@@ -1,7 +1,12 @@
 'use client';
 
 import { RiCheckboxCircleFill, RiErrorWarningFill } from '@remixicon/react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
 import { createImageAlt } from '@/lib/helpers';
@@ -102,6 +107,7 @@ export const useGetServiceSubcategories = ({
       );
       return data;
     },
+    placeholderData: keepPreviousData,
     retry: 1,
     refetchOnWindowFocus: false,
   });

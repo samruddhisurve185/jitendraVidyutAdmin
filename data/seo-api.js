@@ -64,23 +64,56 @@ const buildSeoPayload = async (values) => {
     title: values.title?.trim() || '',
     type: values.type || 'static',
     fieldId: values.fieldId || '',
+    slug: values.slug?.trim() || '',
     metaTitle: values.metaTitle?.trim() || '',
     metaDescription: values.metaDescription?.trim() || '',
     metaKeyword: values.metaKeyword?.trim() || '',
+    primaryKeyword: values.primaryKeyword?.trim() || '',
+    secondaryKeywords: Array.isArray(values.secondaryKeywords)
+      ? values.secondaryKeywords.map((k) => String(k).trim()).filter(Boolean)
+      : typeof values.secondaryKeywords === 'string'
+        ? values.secondaryKeywords
+            .split(',')
+            .map((k) => k.trim())
+            .filter(Boolean)
+        : [],
+    canonicalUrl: values.canonicalUrl?.trim() || '',
+    sitemapInclusion: values.sitemapInclusion !== false,
+    pageLanguage: values.pageLanguage || 'en',
     ogTitle: values.ogTitle?.trim() || '',
     ogDescription: values.ogDescription?.trim() || '',
     ogImageKey: ogImageKey || undefined,
     ogImage: ogImageValue,
+    ogImageAlt: values.ogImageAlt?.trim() || '',
+    ogImageWidth: String(values.ogImageWidth ?? '').trim(),
+    ogImageHeight: String(values.ogImageHeight ?? '').trim(),
+    ogImageType: values.ogImageType?.trim() || '',
     ogType: values.ogType?.trim() || '',
+    ogUrl: values.ogUrl?.trim() || '',
     ogSiteName: values.ogSiteName?.trim() || '',
     twitterTitle: values.twitterTitle?.trim() || '',
     twitterDescription: values.twitterDescription?.trim() || '',
     twitterImageKey: ogImageKey || undefined,
     twitterImage: ogImageValue,
+    twitterImageAlt: values.twitterImageAlt?.trim() || '',
+    twitterSiteHandle: values.twitterSiteHandle?.trim() || '',
     twitterType: values.twitterType?.trim() || '',
     robot: values.robot?.trim() || '',
+    selectedSchemas: Array.isArray(values.selectedSchemas)
+      ? values.selectedSchemas
+      : [],
+    organizationSchema: values.organizationSchema?.trim() || '',
+    websiteSchema: values.websiteSchema?.trim() || '',
     articleSchema: values.articleSchema?.trim() || '',
     authorSchema: values.authorSchema?.trim() || '',
+    serviceSchema: values.serviceSchema?.trim() || '',
+    productSchema: values.productSchema?.trim() || '',
+    localBusinessSchema: values.localBusinessSchema?.trim() || '',
+    breadcrumbListSchema: values.breadcrumbListSchema?.trim() || '',
+    faqPageSchema: values.faqPageSchema?.trim() || '',
+    eventSchema: values.eventSchema?.trim() || '',
+    jobPostingSchema: values.jobPostingSchema?.trim() || '',
+    reviewSchema: values.reviewSchema?.trim() || '',
     status: values.status !== false,
   };
 };
@@ -93,7 +126,9 @@ export const useGetSeoTargets = (type) =>
       return Array.isArray(data?.data) ? data.data : [];
     },
     enabled: Boolean(type),
-    staleTime: 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
 export const useGetSeos = ({
@@ -118,7 +153,8 @@ export const useGetSeos = ({
     retry: 1,
   });
 
-export const useCreateSeo = () => {
+export const useCreateSeo = (options = {}) => {
+  const { silent = false } = options;
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['createSeo'],
@@ -127,9 +163,9 @@ export const useCreateSeo = () => {
       const { data } = await axiosInstance.post('/seo/add', payload);
       return data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [SEOS_KEY] });
-      showSuccess(data?.message || 'SEO added successfully!');
+      if (!silent) showSuccess('Added Successfully!');
     },
     onError: (error) => showError(error, 'Failed to add SEO.'),
   });
@@ -149,7 +185,7 @@ export const useUpdateSeo = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [SEOS_KEY] });
-      showSuccess(data?.message || 'SEO updated successfully!');
+      showSuccess('Updated Successfully!');
     },
     onError: (error) => showError(error, 'Failed to update SEO.'),
   });
@@ -167,7 +203,7 @@ export const useDeleteSeo = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [SEOS_KEY] });
-      showSuccess(data?.message || 'SEO deleted successfully!');
+      showSuccess('Deleted Successfully!');
     },
     onError: (error) => showError(error, 'Failed to delete SEO.'),
   });

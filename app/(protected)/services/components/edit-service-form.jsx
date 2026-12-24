@@ -624,7 +624,17 @@ export default function EditServiceForm({ serviceId }) {
                     <FormItem className="flex flex-col items-center">
                       <FormControl>
                         <PencilImageUpload
-                          label="Cover Image"
+                          label={
+                            <span className="flex flex-col items-center gap-0.5 text-center">
+                              <span>Cover Image</span>
+                              <span className="text-[11px] font-normal text-muted-foreground">
+                                Recommended image size: 1400 × 700 px
+                              </span>
+                              <span className="text-[11px] font-normal text-muted-foreground">
+                                Aspect Ratio: 2:1
+                              </span>
+                            </span>
+                          }
                           src={coverPreview}
                           alt={watch('coverImageAlt') || serviceTitle || 'Cover'}
                           disabled={isLoading}

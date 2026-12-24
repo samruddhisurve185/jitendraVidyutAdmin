@@ -68,11 +68,14 @@ export default function ServiceListTable() {
 
   useEffect(() => {
     const t = setTimeout(() => {
-      setSearchQuery(searchInput.trim());
-      setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+      const trimmed = searchInput.trim();
+      if (trimmed !== searchQuery) {
+        setSearchQuery(trimmed);
+        setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+      }
     }, 400);
     return () => clearTimeout(t);
-  }, [searchInput]);
+  }, [searchInput, searchQuery]);
 
   const { data, isLoading } = useGetServices({
     page: pagination.pageIndex + 1,
@@ -244,11 +247,6 @@ export default function ServiceListTable() {
     await deleteMutation.mutateAsync(deleteTarget._id);
     setDeleteTarget(null);
   };
-
-  // keep the input in sync when the query is changed from outside (reset)
-  useEffect(() => {
-    setSearchInput(searchQuery);
-  }, [searchQuery]);
 
   return (
     <>

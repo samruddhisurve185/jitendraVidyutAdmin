@@ -143,6 +143,9 @@ export const useUpdateBranding = () => {
         sidebarBgColor: values.sidebarBgColor,
         sidebarTextColor: values.sidebarTextColor,
         isActive: values.status === 'active',
+        googleAnalytics4: values.googleAnalytics4?.trim() || '',
+        metaPixel: values.metaPixel?.trim() || '',
+        googleTagManager: values.googleTagManager?.trim() || '',
         ...images,
       });
       return data;

@@ -128,7 +128,9 @@ export const useGetBlogCategoryOptions = () =>
       const { data } = await axiosInstance.get('/blog-category/get');
       return Array.isArray(data?.data) ? data.data : [];
     },
-    staleTime: 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
 export const useGetAuthorOptions = () =>
@@ -220,7 +222,8 @@ export const fetchBlogForUpdate = async (id) => {
   return data;
 };
 
-export const useCreateBlog = () => {
+export const useCreateBlog = (options = {}) => {
+  const { silent = false } = options;
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['createBlog'],
@@ -229,9 +232,9 @@ export const useCreateBlog = () => {
       const { data } = await axiosInstance.post('/blog/add', payload);
       return data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BLOGS_KEY] });
-      showSuccess(data?.message || 'Blog added successfully!');
+      if (!silent) showSuccess('Added Successfully!');
     },
     onError: (error) => showError(error, 'Failed to add blog.'),
   });
@@ -251,7 +254,7 @@ export const useUpdateBlog = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [BLOGS_KEY] });
-      showSuccess(data?.message || 'Blog updated successfully!');
+      showSuccess('Updated Successfully!');
     },
     onError: (error) => showError(error, 'Failed to update blog.'),
   });
@@ -269,7 +272,7 @@ export const useDeleteBlog = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [BLOGS_KEY] });
-      showSuccess(data?.message || 'Blog deleted successfully!');
+      showSuccess('Deleted Successfully!');
     },
     onError: (error) => showError(error, 'Failed to delete blog.'),
   });

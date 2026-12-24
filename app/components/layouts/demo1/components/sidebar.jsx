@@ -44,7 +44,7 @@ export function Sidebar() {
   return (
     <div
       className={cn(
-        'sidebar brand-bg brand-border lg:border-e lg:fixed lg:top-0 lg:bottom-0 lg:z-20 lg:flex flex-col items-stretch shrink-0',
+        'sidebar brand-bg brand-border lg:border-e lg:fixed lg:top-0 lg:bottom-0 lg:z-[45] lg:flex flex-col items-stretch shrink-0',
         (settings.layouts.demo1.sidebarTheme === 'dark' ||
           pathname.includes('dark-sidebar')) &&
           'dark',

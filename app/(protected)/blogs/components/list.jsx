@@ -93,11 +93,14 @@ export default function BlogListTable() {
 
   useEffect(() => {
     const t = setTimeout(() => {
-      setSearchQuery(searchInput.trim());
-      setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+      const trimmed = searchInput.trim();
+      if (trimmed !== searchQuery) {
+        setSearchQuery(trimmed);
+        setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+      }
     }, 400);
     return () => clearTimeout(t);
-  }, [searchInput]);
+  }, [searchInput, searchQuery]);
 
   const handleStartDateSelect = (date) => {
     if (!date) {

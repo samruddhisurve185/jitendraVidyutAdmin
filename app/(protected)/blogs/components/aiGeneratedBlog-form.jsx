@@ -13,7 +13,7 @@ import {
 } from '@/data/blog-api';
 import { useCreateSeo } from '@/data/seo-api';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RiErrorWarningFill } from '@remixicon/react';
+import { RiCheckboxCircleFill, RiErrorWarningFill } from '@remixicon/react';
 import {
   Check,
   ChevronDown,
@@ -64,8 +64,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinners';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { SEO_SCHEMA_OPTIONS } from '@/app/(protected)/seos/schema/seoSchema';
 import { BlogSchema } from '../schema/blogSchema';
 import MultiSelectCombobox from './multi-select-combobox';
 
@@ -173,23 +175,53 @@ const pickFile = ({ accept, isVideo = false, onPicked }) => {
   input.click();
 };
 
+const PAGE_LANGUAGE_OPTIONS = [
+  { value: 'en', label: 'English (en)' },
+  { value: 'hi', label: 'Hindi (hi)' },
+  { value: 'mr', label: 'Marathi (mr)' },
+];
+
 const EMPTY_SEO = {
   title: '',
   metaTitle: '',
   metaDescription: '',
   metaKeyword: '',
+  primaryKeyword: '',
+  secondaryKeywords: '',
+  canonicalUrl: '',
+  sitemapInclusion: true,
+  pageLanguage: 'en',
   ogTitle: '',
   ogDescription: '',
   ogType: 'article',
   ogSiteName: '',
+  ogUrl: '',
   ogImage: '',
+  ogImageAlt: '',
+  ogImageWidth: '',
+  ogImageHeight: '',
+  ogImageType: '',
   ogImageFile: null,
   twitterTitle: '',
   twitterDescription: '',
   twitterType: 'summary_large_image',
+  twitterImageAlt: '',
+  twitterSiteHandle: '',
   robot: 'index, follow',
+  selectedSchemas: ['articleSchema'],
+  organizationSchema: '',
+  websiteSchema: '',
   articleSchema: '',
   authorSchema: '',
+  serviceSchema: '',
+  productSchema: '',
+  localBusinessSchema: '',
+  breadcrumbListSchema: '',
+  faqPageSchema: '',
+  eventSchema: '',
+  jobPostingSchema: '',
+  reviewSchema: '',
+  status: true,
 };
 
 export default function AiGeneratedBlogPage() {
@@ -213,8 +245,8 @@ export default function AiGeneratedBlogPage() {
     'add-websitemanagement-casestudies',
   );
 
-  const createBlogMutation = useCreateBlog();
-  const createSeoMutation = useCreateSeo();
+  const createBlogMutation = useCreateBlog({ silent: true });
+  const createSeoMutation = useCreateSeo({ silent: true });
   const isLoading = createBlogMutation.isPending || createSeoMutation.isPending;
 
   const {
@@ -314,6 +346,24 @@ export default function AiGeneratedBlogPage() {
         const b = parsed.blog;
         if (b.title) setValue('title', b.title, { shouldValidate: true });
         if (b.subtitle) setValue('subtitle', b.subtitle);
+        if (b.blogCategory) {
+          if (parsed.blogCategoryCreated) {
+            refetchCategories();
+          }
+          setValue('blogCategory', String(b.blogCategory), {
+            shouldValidate: true,
+          });
+        }
+        if (Array.isArray(b.services) && b.services.length > 0) {
+          setValue('services', b.services.map(String), {
+            shouldValidate: true,
+          });
+        }
+        if (Array.isArray(b.caseStudies) && b.caseStudies.length > 0) {
+          setValue('caseStudies', b.caseStudies.map(String), {
+            shouldValidate: true,
+          });
+        }
         if (b.coverImageAlt) {
           setValue('coverImageAlt', b.coverImageAlt);
           setIsAltEdited(true);
@@ -468,35 +518,72 @@ export default function AiGeneratedBlogPage() {
       });
       const createdBlogId = blogRes?.data?._id;
 
-      /* SEO saving temporarily disabled — uncomment when needed
       if (createdBlogId) {
-        await createSeoMutation.mutateAsync({
-          title: seoValues.title || values.title,
+        const finalTitle = seoValues.title?.trim() || values.title;
+        const finalMetaTitle = seoValues.metaTitle?.trim() || values.title;
+        const finalMetaDesc = seoValues.metaDescription?.trim() || '';
+        const seoPayload = {
+          title: finalTitle,
           type: 'blog',
           fieldId: String(createdBlogId),
-          metaTitle: seoValues.metaTitle || values.title,
-          metaDescription: seoValues.metaDescription || '',
-          metaKeyword: seoValues.metaKeyword || mergedKeywords.join(','),
-          ogTitle: seoValues.ogTitle || seoValues.metaTitle || values.title,
-          ogDescription:
-            seoValues.ogDescription || seoValues.metaDescription || '',
+          metaTitle: finalMetaTitle,
+          metaDescription: finalMetaDesc,
+          metaKeyword: seoValues.metaKeyword?.trim() || mergedKeywords.join(','),
+          primaryKeyword: seoValues.primaryKeyword?.trim() || '',
+          secondaryKeywords: seoValues.secondaryKeywords || '',
+          canonicalUrl: seoValues.canonicalUrl?.trim() || '',
+          sitemapInclusion: seoValues.sitemapInclusion !== false,
+          pageLanguage: seoValues.pageLanguage || 'en',
+          ogTitle: seoValues.ogTitle?.trim() || finalMetaTitle,
+          ogDescription: seoValues.ogDescription?.trim() || finalMetaDesc,
           ogImage: seoValues.ogImage || '',
           ogImageFile: seoValues.ogImageFile || null,
+          ogImageAlt: seoValues.ogImageAlt?.trim() || '',
+          ogImageWidth: seoValues.ogImageWidth || '',
+          ogImageHeight: seoValues.ogImageHeight || '',
+          ogImageType: seoValues.ogImageType || '',
           ogType: seoValues.ogType || 'article',
-          ogSiteName: seoValues.ogSiteName || '',
-          twitterTitle:
-            seoValues.twitterTitle || seoValues.metaTitle || values.title,
+          ogUrl: seoValues.ogUrl?.trim() || seoValues.canonicalUrl?.trim() || '',
+          ogSiteName: seoValues.ogSiteName?.trim() || '',
+          twitterTitle: seoValues.twitterTitle?.trim() || finalMetaTitle,
           twitterDescription:
-            seoValues.twitterDescription || seoValues.metaDescription || '',
+            seoValues.twitterDescription?.trim() || finalMetaDesc,
           twitterImage: seoValues.ogImage || '',
+          twitterImageAlt: seoValues.twitterImageAlt?.trim() || '',
+          twitterSiteHandle: seoValues.twitterSiteHandle?.trim() || '',
           twitterType: seoValues.twitterType || 'summary_large_image',
           robot: seoValues.robot || 'index, follow',
+          selectedSchemas: Array.isArray(seoValues.selectedSchemas)
+            ? seoValues.selectedSchemas
+            : [],
+          organizationSchema: seoValues.organizationSchema || '',
+          websiteSchema: seoValues.websiteSchema || '',
           articleSchema: seoValues.articleSchema || '',
           authorSchema: seoValues.authorSchema || '',
-          status: true,
-        });
+          serviceSchema: seoValues.serviceSchema || '',
+          productSchema: seoValues.productSchema || '',
+          localBusinessSchema: seoValues.localBusinessSchema || '',
+          breadcrumbListSchema: seoValues.breadcrumbListSchema || '',
+          faqPageSchema: seoValues.faqPageSchema || '',
+          eventSchema: seoValues.eventSchema || '',
+          jobPostingSchema: seoValues.jobPostingSchema || '',
+          reviewSchema: seoValues.reviewSchema || '',
+          status: seoValues.status !== false,
+        };
+        await createSeoMutation.mutateAsync(seoPayload);
       }
-      */
+
+      toast.custom(
+        () => (
+          <Alert variant="mono" icon="success" className="w-80">
+            <AlertIcon>
+              <RiCheckboxCircleFill />
+            </AlertIcon>
+            <AlertTitle>Added Successfully!</AlertTitle>
+          </Alert>
+        ),
+        { position: TOASTER_POSITION },
+      );
 
       sessionStorage.removeItem('aiGeneratedBlog');
       sessionStorage.removeItem('aiSelectedTopic');
@@ -530,7 +617,6 @@ export default function AiGeneratedBlogPage() {
             >
               FAQs
             </TabsTrigger>
-            {/* SEO tab temporarily disabled — uncomment when needed
             <TabsTrigger
               value="seo"
               disabled={!isGeneralValid}
@@ -538,7 +624,6 @@ export default function AiGeneratedBlogPage() {
             >
               SEO
             </TabsTrigger>
-            */}
           </TabsList>
 
           {/* ================= TAB 1: GENERAL DETAILS ================= */}
@@ -546,7 +631,15 @@ export default function AiGeneratedBlogPage() {
             <div className="grid grid-cols-12 gap-6 rounded-lg border bg-card p-6 shadow-sm">
               {/* Cover Image + Status + Publish Date */}
               <div className="col-span-12 md:col-span-3 flex flex-col items-center justify-start gap-4 border-b md:border-b-0 md:border-r pb-6 md:pb-0 md:pr-6">
-                <FormLabel className="mb-1">Cover Image</FormLabel>
+                <FormLabel className="mb-1 flex flex-col items-center gap-0.5 text-center">
+                  <span>Cover Image</span>
+                  <span className="text-[11px] font-normal text-muted-foreground">
+                    Recommended image size: 1400 × 700 px
+                  </span>
+                  <span className="text-[11px] font-normal text-muted-foreground">
+                    Aspect Ratio: 2:1
+                  </span>
+                </FormLabel>
                 <div className="relative">
                   <div
                     className={cn(
@@ -1503,11 +1596,6 @@ export default function AiGeneratedBlogPage() {
               >
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" disabled={isLoading}>
-                {isLoading && <Spinner className="mr-2 h-4 w-4 animate-spin" />}
-                {isLoading ? 'Saving...' : 'Save Blog'}
-              </Button>
-              {/* SEO Next button temporarily disabled
               <Button
                 type="button"
                 variant="primary"
@@ -1515,39 +1603,126 @@ export default function AiGeneratedBlogPage() {
               >
                 Next
               </Button>
-              */}
             </div>
           </TabsContent>
 
-          {/* ================= TAB 4: SEO (temporarily commented out) ================= */}
-          {/*
+          {/* ================= TAB 4: SEO ================= */}
           <TabsContent value="seo" className="pt-4 space-y-6">
             <div className="rounded-lg border bg-card p-6 shadow-sm space-y-4">
               <h3 className="text-base font-semibold">Basic SEO Details</h3>
               <div className="grid grid-cols-12 gap-4">
-                <div className="col-span-12 md:col-span-4">
-                  <FormLabel>Title</FormLabel>
+                {/* Row 1: Type (3) | Target Blog (4) | Page Language (3) | Status (2) */}
+                <div className="col-span-12 sm:col-span-6 md:col-span-3">
+                  <FormLabel>
+                    Type <span className="text-red-500">*</span>
+                  </FormLabel>
+                  <Select value="blog" disabled>
+                    <SelectTrigger className="mt-1.5">
+                      <SelectValue placeholder="Blog" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="blog">Blog</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="col-span-12 sm:col-span-6 md:col-span-4">
+                  <FormLabel>Target Blog</FormLabel>
+                  <Input
+                    className="mt-1.5"
+                    value={blogTitle || ''}
+                    placeholder="Same as blog title"
+                    disabled
+                  />
+                </div>
+
+                <div className="col-span-12 sm:col-span-6 md:col-span-3">
+                  <FormLabel>Page Language</FormLabel>
+                  <Select
+                    value={seoValues.pageLanguage || 'en'}
+                    onValueChange={(val) => updateSeo({ pageLanguage: val })}
+                    disabled={isLoading}
+                  >
+                    <SelectTrigger className="mt-1.5">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PAGE_LANGUAGE_OPTIONS.map((lang) => (
+                        <SelectItem key={lang.value} value={lang.value}>
+                          {lang.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="col-span-12 sm:col-span-6 md:col-span-2">
+                  <FormLabel>Status</FormLabel>
+                  <Select
+                    value={seoValues.status !== false ? 'true' : 'false'}
+                    onValueChange={(val) =>
+                      updateSeo({ status: val === 'true' })
+                    }
+                    disabled={isLoading}
+                  >
+                    <SelectTrigger className="mt-1.5">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="true">Active</SelectItem>
+                      <SelectItem value="false">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Row 2: Title (6) | Meta Title (6) */}
+                <div className="col-span-12 md:col-span-6">
+                  <FormLabel>
+                    Title <span className="text-red-500">*</span>
+                  </FormLabel>
                   <Input
                     className="mt-1.5"
                     value={seoValues.title}
                     onChange={(e) => updateSeo({ title: e.target.value })}
                     placeholder="Enter SEO title"
+                    disabled={isLoading}
                   />
                 </div>
-                <div className="col-span-12 md:col-span-5">
-                  <FormLabel>Meta Title</FormLabel>
+
+                <div className="col-span-12 md:col-span-6">
+                  <FormLabel>
+                    Meta Title <span className="text-red-500">*</span>
+                  </FormLabel>
                   <Input
                     className="mt-1.5"
                     value={seoValues.metaTitle}
                     onChange={(e) => updateSeo({ metaTitle: e.target.value })}
                     placeholder="Enter meta title"
+                    disabled={isLoading}
                   />
                 </div>
-                <div className="col-span-12 md:col-span-3">
-                  <FormLabel>Robot</FormLabel>
+
+                {/* Row 3: Canonical URL (6) | Meta Robots (3) | Sitemap Inclusion (3) */}
+                <div className="col-span-12 md:col-span-6">
+                  <FormLabel>Canonical URL</FormLabel>
+                  <Input
+                    className="mt-1.5"
+                    noAutoCapitalize
+                    value={seoValues.canonicalUrl}
+                    onChange={(e) =>
+                      updateSeo({ canonicalUrl: e.target.value })
+                    }
+                    placeholder="https://example.com/blogs/your-slug"
+                    disabled={isLoading}
+                  />
+                </div>
+
+                <div className="col-span-12 sm:col-span-6 md:col-span-3">
+                  <FormLabel>Meta Robots</FormLabel>
                   <Select
                     value={seoValues.robot}
                     onValueChange={(val) => updateSeo({ robot: val })}
+                    disabled={isLoading}
                   >
                     <SelectTrigger className="mt-1.5">
                       <SelectValue />
@@ -1561,8 +1736,54 @@ export default function AiGeneratedBlogPage() {
                     </SelectContent>
                   </Select>
                 </div>
+
+                <div className="col-span-12 sm:col-span-6 md:col-span-3 flex flex-col items-center justify-end gap-2 pb-1.5">
+                  <FormLabel className="text-sm font-medium text-center">
+                    Sitemap Inclusion
+                  </FormLabel>
+                  <Switch
+                    checked={seoValues.sitemapInclusion !== false}
+                    onCheckedChange={(checked) =>
+                      updateSeo({ sitemapInclusion: checked })
+                    }
+                    disabled={isLoading}
+                  />
+                </div>
+
+                {/* Row 4: Primary Keyword (6) | Secondary Keywords (6) */}
                 <div className="col-span-12 md:col-span-6">
-                  <FormLabel>Meta Description</FormLabel>
+                  <FormLabel>Primary Keyword</FormLabel>
+                  <Textarea
+                    rows={3}
+                    className="mt-1.5"
+                    value={seoValues.primaryKeyword}
+                    onChange={(e) =>
+                      updateSeo({ primaryKeyword: e.target.value })
+                    }
+                    placeholder="Enter primary keyword"
+                    disabled={isLoading}
+                  />
+                </div>
+
+                <div className="col-span-12 md:col-span-6">
+                  <FormLabel>Secondary Keywords</FormLabel>
+                  <Textarea
+                    rows={3}
+                    className="mt-1.5"
+                    value={seoValues.secondaryKeywords}
+                    onChange={(e) =>
+                      updateSeo({ secondaryKeywords: e.target.value })
+                    }
+                    placeholder="keyword1, keyword2, keyword3"
+                    disabled={isLoading}
+                  />
+                </div>
+
+                {/* Row 5: Meta Description (6) | Meta Keywords (6) */}
+                <div className="col-span-12 md:col-span-6">
+                  <FormLabel>
+                    Meta Description <span className="text-red-500">*</span>
+                  </FormLabel>
                   <Textarea
                     rows={3}
                     className="mt-1.5"
@@ -1571,21 +1792,25 @@ export default function AiGeneratedBlogPage() {
                       updateSeo({ metaDescription: e.target.value })
                     }
                     placeholder="Enter meta description"
+                    disabled={isLoading}
                   />
                 </div>
+
                 <div className="col-span-12 md:col-span-6">
-                  <FormLabel>Meta Keyword</FormLabel>
+                  <FormLabel>Meta Keywords</FormLabel>
                   <Textarea
                     rows={3}
                     className="mt-1.5"
                     value={seoValues.metaKeyword}
                     onChange={(e) => updateSeo({ metaKeyword: e.target.value })}
                     placeholder="keyword1, keyword2, keyword3"
+                    disabled={isLoading}
                   />
                 </div>
               </div>
             </div>
 
+            {/* Full-width centered OG Image & Twitter Image Card */}
             <div className="rounded-lg border bg-card p-6 shadow-sm flex flex-col items-center justify-center">
               <FormLabel className="mb-3 text-center">
                 OG Image &amp; Twitter Image
@@ -1604,15 +1829,34 @@ export default function AiGeneratedBlogPage() {
                             accept: ACCEPTED_IMAGE_EXTENSIONS,
                             onPicked: (file, url) => {
                               setOgPreview(url);
-                              updateSeo({
-                                ogImageFile: file,
-                                ogImage: file.name,
-                              });
+                              const img = new window.Image();
+                              img.onload = () => {
+                                updateSeo({
+                                  ogImageFile: file,
+                                  ogImage: file.name,
+                                  ogImageWidth: String(img.naturalWidth || ''),
+                                  ogImageHeight: String(
+                                    img.naturalHeight || '',
+                                  ),
+                                  ogImageType: file.type || '',
+                                });
+                              };
+                              img.onerror = () => {
+                                updateSeo({
+                                  ogImageFile: file,
+                                  ogImage: file.name,
+                                  ogImageWidth: '',
+                                  ogImageHeight: '',
+                                  ogImageType: file.type || '',
+                                });
+                              };
+                              img.src = url;
                             },
                           })
                   }
                 >
                   {ogPreview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={ogPreview}
                       alt="OG Image & Twitter Image"
@@ -1631,17 +1875,41 @@ export default function AiGeneratedBlogPage() {
                     ogPreview
                       ? () => {
                           setOgPreview('');
-                          updateSeo({ ogImageFile: null, ogImage: '' });
+                          updateSeo({
+                            ogImageFile: null,
+                            ogImage: '',
+                            ogImageWidth: '',
+                            ogImageHeight: '',
+                            ogImageType: '',
+                          });
                         }
                       : () =>
                           pickFile({
                             accept: ACCEPTED_IMAGE_EXTENSIONS,
                             onPicked: (file, url) => {
                               setOgPreview(url);
-                              updateSeo({
-                                ogImageFile: file,
-                                ogImage: file.name,
-                              });
+                              const img = new window.Image();
+                              img.onload = () => {
+                                updateSeo({
+                                  ogImageFile: file,
+                                  ogImage: file.name,
+                                  ogImageWidth: String(img.naturalWidth || ''),
+                                  ogImageHeight: String(
+                                    img.naturalHeight || '',
+                                  ),
+                                  ogImageType: file.type || '',
+                                });
+                              };
+                              img.onerror = () => {
+                                updateSeo({
+                                  ogImageFile: file,
+                                  ogImage: file.name,
+                                  ogImageWidth: '',
+                                  ogImageHeight: '',
+                                  ogImageType: file.type || '',
+                                });
+                              };
+                              img.src = url;
                             },
                           })
                   }
@@ -1659,24 +1927,32 @@ export default function AiGeneratedBlogPage() {
               </p>
 
               <div className="w-full grid grid-cols-12 gap-6 mt-6 pt-6 border-t">
+                {/* Open Graph (OG) Tags */}
                 <div className="col-span-12 lg:col-span-6 space-y-4 border-b pb-6 lg:border-b-0 lg:pb-0 lg:border-r lg:pr-6">
                   <h3 className="text-base font-semibold">
                     Open Graph (OG) Tags
                   </h3>
                   <div className="grid grid-cols-12 gap-4">
                     <div className="col-span-12">
-                      <FormLabel>OG Title</FormLabel>
+                      <FormLabel>
+                        OG Title <span className="text-red-500">*</span>
+                      </FormLabel>
                       <Input
                         className="mt-1.5"
                         value={seoValues.ogTitle}
                         onChange={(e) => updateSeo({ ogTitle: e.target.value })}
+                        placeholder="Enter OG title"
+                        disabled={isLoading}
                       />
                     </div>
                     <div className="col-span-12 sm:col-span-6">
-                      <FormLabel>OG Type</FormLabel>
+                      <FormLabel>
+                        OG Type <span className="text-red-500">*</span>
+                      </FormLabel>
                       <Select
                         value={seoValues.ogType}
                         onValueChange={(val) => updateSeo({ ogType: val })}
+                        disabled={isLoading}
                       >
                         <SelectTrigger className="mt-1.5">
                           <SelectValue />
@@ -1698,10 +1974,68 @@ export default function AiGeneratedBlogPage() {
                         onChange={(e) =>
                           updateSeo({ ogSiteName: e.target.value })
                         }
+                        placeholder="Site name"
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <div className="col-span-12 sm:col-span-6">
+                      <FormLabel>OG URL</FormLabel>
+                      <Input
+                        className="mt-1.5"
+                        noAutoCapitalize
+                        value={seoValues.ogUrl}
+                        onChange={(e) => updateSeo({ ogUrl: e.target.value })}
+                        placeholder="https://example.com/blogs/your-slug"
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <div className="col-span-12 sm:col-span-6">
+                      <FormLabel>OG Image Alt</FormLabel>
+                      <Input
+                        className="mt-1.5"
+                        value={seoValues.ogImageAlt}
+                        onChange={(e) =>
+                          updateSeo({ ogImageAlt: e.target.value })
+                        }
+                        placeholder="Enter OG image alt text"
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <div className="col-span-12 sm:col-span-4">
+                      <FormLabel>OG Image Width</FormLabel>
+                      <Input
+                        className="mt-1.5"
+                        value={seoValues.ogImageWidth}
+                        placeholder="Auto"
+                        readOnly
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <div className="col-span-12 sm:col-span-4">
+                      <FormLabel>OG Image Height</FormLabel>
+                      <Input
+                        className="mt-1.5"
+                        value={seoValues.ogImageHeight}
+                        placeholder="Auto"
+                        readOnly
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <div className="col-span-12 sm:col-span-4">
+                      <FormLabel>OG Image Type</FormLabel>
+                      <Input
+                        className="mt-1.5"
+                        value={seoValues.ogImageType}
+                        placeholder="Auto"
+                        readOnly
+                        noAutoCapitalize
+                        disabled={isLoading}
                       />
                     </div>
                     <div className="col-span-12">
-                      <FormLabel>OG Description</FormLabel>
+                      <FormLabel>
+                        OG Description <span className="text-red-500">*</span>
+                      </FormLabel>
                       <Textarea
                         rows={3}
                         className="mt-1.5"
@@ -1709,29 +2043,40 @@ export default function AiGeneratedBlogPage() {
                         onChange={(e) =>
                           updateSeo({ ogDescription: e.target.value })
                         }
+                        placeholder="Enter OG description"
+                        disabled={isLoading}
                       />
                     </div>
                   </div>
                 </div>
 
+                {/* Twitter Card Tags */}
                 <div className="col-span-12 lg:col-span-6 space-y-4">
                   <h3 className="text-base font-semibold">Twitter Card Tags</h3>
                   <div className="grid grid-cols-12 gap-4">
                     <div className="col-span-12">
-                      <FormLabel>Twitter Title</FormLabel>
+                      <FormLabel>
+                        Twitter Title <span className="text-red-500">*</span>
+                      </FormLabel>
                       <Input
                         className="mt-1.5"
                         value={seoValues.twitterTitle}
                         onChange={(e) =>
                           updateSeo({ twitterTitle: e.target.value })
                         }
+                        placeholder="Enter Twitter title"
+                        disabled={isLoading}
                       />
                     </div>
-                    <div className="col-span-12">
-                      <FormLabel>Twitter Type</FormLabel>
+                    <div className="col-span-12 sm:col-span-6">
+                      <FormLabel>
+                        Twitter Card Type{' '}
+                        <span className="text-red-500">*</span>
+                      </FormLabel>
                       <Select
                         value={seoValues.twitterType}
                         onValueChange={(val) => updateSeo({ twitterType: val })}
+                        disabled={isLoading}
                       >
                         <SelectTrigger className="mt-1.5">
                           <SelectValue />
@@ -1745,8 +2090,36 @@ export default function AiGeneratedBlogPage() {
                         </SelectContent>
                       </Select>
                     </div>
+                    <div className="col-span-12 sm:col-span-6">
+                      <FormLabel>Twitter Site Handle</FormLabel>
+                      <Input
+                        className="mt-1.5"
+                        noAutoCapitalize
+                        value={seoValues.twitterSiteHandle}
+                        onChange={(e) =>
+                          updateSeo({ twitterSiteHandle: e.target.value })
+                        }
+                        placeholder="@yourhandle"
+                        disabled={isLoading}
+                      />
+                    </div>
                     <div className="col-span-12">
-                      <FormLabel>Twitter Description</FormLabel>
+                      <FormLabel>Twitter Image Alt</FormLabel>
+                      <Input
+                        className="mt-1.5"
+                        value={seoValues.twitterImageAlt}
+                        onChange={(e) =>
+                          updateSeo({ twitterImageAlt: e.target.value })
+                        }
+                        placeholder="Enter Twitter image alt text"
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <div className="col-span-12">
+                      <FormLabel>
+                        Twitter Description{' '}
+                        <span className="text-red-500">*</span>
+                      </FormLabel>
                       <Textarea
                         rows={3}
                         className="mt-1.5"
@@ -1754,6 +2127,8 @@ export default function AiGeneratedBlogPage() {
                         onChange={(e) =>
                           updateSeo({ twitterDescription: e.target.value })
                         }
+                        placeholder="Enter Twitter description"
+                        disabled={isLoading}
                       />
                     </div>
                   </div>
@@ -1761,32 +2136,60 @@ export default function AiGeneratedBlogPage() {
               </div>
             </div>
 
+            {/* Schema Markup Card */}
             <div className="rounded-lg border bg-card p-6 shadow-sm space-y-4">
-              <h3 className="text-base font-semibold">Schema Markup</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                  <FormLabel>Article Schema</FormLabel>
-                  <Textarea
-                    rows={4}
-                    className="mt-1.5"
-                    value={seoValues.articleSchema}
-                    onChange={(e) =>
-                      updateSeo({ articleSchema: e.target.value })
-                    }
-                  />
+                  <h3 className="text-base font-semibold">Schema Markup</h3>
+                  <a
+                    href="https://www.hyplap.com/SEOSchemaGenerator.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block mt-1 text-sm font-semibold text-primary cursor-pointer no-underline"
+                  >
+                    Click here to generate the schema
+                  </a>
                 </div>
-                <div>
-                  <FormLabel>Author Schema</FormLabel>
-                  <Textarea
-                    rows={4}
-                    className="mt-1.5"
-                    value={seoValues.authorSchema}
-                    onChange={(e) =>
-                      updateSeo({ authorSchema: e.target.value })
-                    }
+                <div className="w-full sm:w-[320px]">
+                  <MultiSelectCombobox
+                    options={SEO_SCHEMA_OPTIONS}
+                    value={seoValues.selectedSchemas || []}
+                    onChange={(next) => updateSeo({ selectedSchemas: next })}
+                    getLabel={(item) => item.label}
+                    placeholder="Select Schemas"
+                    searchPlaceholder="Search Schemas..."
+                    emptyText="No schema found."
+                    disabled={isLoading}
                   />
                 </div>
               </div>
+
+              {Array.isArray(seoValues.selectedSchemas) &&
+                seoValues.selectedSchemas.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    {seoValues.selectedSchemas.map((schemaKey) => {
+                      const meta = SEO_SCHEMA_OPTIONS.find(
+                        (opt) => opt._id === schemaKey,
+                      );
+                      if (!meta) return null;
+                      return (
+                        <div key={schemaKey}>
+                          <FormLabel>{meta.label} Schema</FormLabel>
+                          <Textarea
+                            rows={4}
+                            className="mt-1.5"
+                            value={seoValues[schemaKey] || ''}
+                            onChange={(e) =>
+                              updateSeo({ [schemaKey]: e.target.value })
+                            }
+                            placeholder={meta.placeholder}
+                            disabled={isLoading}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
             </div>
 
             <div className="flex justify-end gap-3 border-t pt-4">
@@ -1812,7 +2215,6 @@ export default function AiGeneratedBlogPage() {
               </Button>
             </div>
           </TabsContent>
-          */}
         </Tabs>
       </form>
     </Form>

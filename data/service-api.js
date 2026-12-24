@@ -254,7 +254,7 @@ export const useDeleteService = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [SERVICES_KEY] });
-      showSuccess('Deleted successfully!');
+      showSuccess('Deleted Successfully!');
     },
     onError: (error) => showError(error, 'Failed to delete service.'),
   });

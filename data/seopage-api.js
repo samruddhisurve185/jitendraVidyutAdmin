@@ -154,7 +154,7 @@ export const useDeleteSeoPage = () => {
         (t) => (
           <Alert variant="mono" icon="success"  className="w-80">
             <AlertIcon><RiCheckboxCircleFill /></AlertIcon>
-            <AlertTitle>Deleted successfully!</AlertTitle>
+            <AlertTitle>Deleted Successfully!</AlertTitle>
           </Alert>
         ),
         { position: TOASTER_POSITION }

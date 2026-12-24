@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useDeleteSeo, useGetSeos } from '@/data/seo-api';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { Pencil, Plus, RotateCcw, Search, Trash } from 'lucide-react';
+import { Pencil, Plus, RotateCcw, Search, Trash, X } from 'lucide-react';
 import { usePermission } from '@/hooks/use-permission';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,8 @@ const TYPE_LABELS = {
   static: 'Static',
   blog: 'Blog',
   service: 'Service',
+  casestudy: 'Case Study',
+  team: 'Team Member',
 };
 
 export default function SeoListTable() {
@@ -52,11 +54,14 @@ export default function SeoListTable() {
 
   useEffect(() => {
     const t = setTimeout(() => {
-      setSearchQuery(searchInput.trim());
-      setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+      const trimmed = searchInput.trim();
+      if (trimmed !== searchQuery) {
+        setSearchQuery(trimmed);
+        setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+      }
     }, 400);
     return () => clearTimeout(t);
-  }, [searchInput]);
+  }, [searchInput, searchQuery]);
 
   const { data, isLoading } = useGetSeos({
     page: pagination.pageIndex + 1,
@@ -86,16 +91,9 @@ export default function SeoListTable() {
         accessorKey: 'title',
         header: 'Title',
         cell: ({ row }) => (
-          <div className="min-w-0">
             <div className="font-medium truncate max-w-[240px]">
               {row.original.title}
             </div>
-            {row.original.slug ? (
-              <div className="text-xs text-muted-foreground truncate max-w-[240px]">
-                {row.original.slug}
-              </div>
-            ) : null}
-          </div>
         ),
         meta: {
           skeleton: (
@@ -109,28 +107,26 @@ export default function SeoListTable() {
       },
       {
         accessorKey: 'type',
-        header: 'Type',
-        size: 110,
+        header: 'Type & Target Item',
         cell: ({ row }) => (
-          <Badge variant="outline">
-            {TYPE_LABELS[row.original.type] || row.original.type}
-          </Badge>
-        ),
-        meta: {
-          skeleton: <Skeleton className="h-6 w-16 rounded-full" />,
-          cellClassName: 'border-r',
-        },
-      },
-      {
-        accessorKey: 'fieldName',
-        header: 'Target Item',
-        cell: ({ row }) => (
-          <div className="text-sm truncate max-w-[220px]">
-            {row.original.fieldName || '-'}
+          <div className="min-w-0 space-y-1">
+            <div>
+              <Badge variant="outline">
+                {TYPE_LABELS[row.original.type] || row.original.type}
+              </Badge>
+            </div>
+            <div className="text-sm text-muted-foreground truncate max-w-[220px]">
+              {row.original.fieldName || '-'}
+            </div>
           </div>
         ),
         meta: {
-          skeleton: <Skeleton className="h-4 w-32" />,
+          skeleton: (
+            <div className="space-y-1.5">
+              <Skeleton className="h-5 w-16 rounded-full" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+          ),
           cellClassName: 'border-r',
         },
       },
@@ -226,11 +222,6 @@ export default function SeoListTable() {
     setDeleteTarget(null);
   };
 
-  // keep the input in sync when the query is changed from outside (reset)
-  useEffect(() => {
-    setSearchInput(searchQuery);
-  }, [searchQuery]);
-
   return (
     <>
       <DataGrid
@@ -252,8 +243,24 @@ export default function SeoListTable() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Search SEO..."
-                  className="pl-9 h-9"
+                  className="pl-9 pr-8 h-9"
                 />
+                {searchInput.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 h-6 w-6"
+                    onClick={() => {
+                      setSearchInput('');
+                      setSearchQuery('');
+                      setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+                    }}
+                    title="Clear search"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
 
               <Select
@@ -271,6 +278,8 @@ export default function SeoListTable() {
                   <SelectItem value="static">Static</SelectItem>
                   <SelectItem value="blog">Blog</SelectItem>
                   <SelectItem value="service">Service</SelectItem>
+                  <SelectItem value="casestudy">Case Study</SelectItem>
+                  <SelectItem value="team">Team Member</SelectItem>
                 </SelectContent>
               </Select>
 

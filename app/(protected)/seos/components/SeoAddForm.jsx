@@ -50,8 +50,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinners';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { SeoSchema } from '../schema/seoSchema';
+import MultiSelectCombobox from '@/app/(protected)/blogs/components/multi-select-combobox';
+import { SEO_SCHEMA_OPTIONS, SeoSchema } from '../schema/seoSchema';
 
 const ACCEPTED_IMAGE_EXTENSIONS = '.jpg,.jpeg,.png,.webp';
 const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -60,10 +62,18 @@ const SEO_TYPES = [
   { value: 'static', label: 'Static (SEO Pages)' },
   { value: 'blog', label: 'Blog' },
   { value: 'service', label: 'Service' },
+  { value: 'casestudy', label: 'Case Study' },
+  { value: 'team', label: 'Team Member' },
 ];
 
 const OG_TYPES = ['website', 'article', 'product', 'profile'];
 const TWITTER_TYPES = ['summary_large_image', 'summary', 'app', 'player'];
+const PAGE_LANGUAGE_OPTIONS = [
+  { value: 'en', label: 'English (en)' },
+  { value: 'hi', label: 'Hindi (hi)' },
+  { value: 'mr', label: 'Marathi (mr)' },
+];
+
 const ROBOT_OPTIONS = [
   'index, follow',
   'noindex, follow',
@@ -85,7 +95,7 @@ const showErrorToast = (message) => {
   );
 };
 
-const pickImage = (onPicked) => {
+const pickImageWithMeta = (onPicked) => {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = ACCEPTED_IMAGE_EXTENSIONS;
@@ -103,58 +113,22 @@ const pickImage = (onPicked) => {
       showErrorToast(`Image ${FILE_MESSAGES.IMAGE}`);
       return;
     }
-    onPicked(file, URL.createObjectURL(file));
+    const url = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      onPicked(file, url, {
+        width: String(img.naturalWidth || ''),
+        height: String(img.naturalHeight || ''),
+        type: file.type || '',
+      });
+    };
+    img.onerror = () => {
+      onPicked(file, url, { width: '', height: '', type: file.type || '' });
+    };
+    img.src = url;
   };
   input.click();
 };
-
-function PencilImageUpload({
-  label,
-  required,
-  src,
-  disabled,
-  onUpload,
-  onRemove,
-}) {
-  const hasImage = Boolean(src);
-  return (
-    <div className="space-y-1.5">
-      <FormLabel>
-        {label} {required ? <span className="text-red-500">*</span> : null}
-      </FormLabel>
-      <div className="relative w-full">
-        <div
-          className={cn(
-            'flex h-32 w-full items-center justify-center overflow-hidden rounded-lg border bg-gray-100',
-            !hasImage && !disabled && 'cursor-pointer',
-          )}
-          onClick={hasImage || disabled ? undefined : onUpload}
-        >
-          {hasImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={label} className="h-full w-full object-cover" />
-          ) : (
-            <ImageIcon className="h-9 w-9 text-gray-400" />
-          )}
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="absolute -top-1.5 -right-1.5 h-6 w-6 rounded-full p-0 bg-white border shadow-sm z-10"
-          onClick={hasImage ? onRemove : onUpload}
-          disabled={disabled}
-        >
-          {hasImage ? (
-            <X className="h-3 w-3" />
-          ) : (
-            <Pencil className="h-3 w-3" />
-          )}
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 export default function SeoAddForm() {
   const router = useRouter();
@@ -170,23 +144,47 @@ export default function SeoAddForm() {
       title: '',
       type: 'static',
       fieldId: '',
+      slug: '',
       metaTitle: '',
       metaDescription: '',
       metaKeyword: '',
+      primaryKeyword: '',
+      secondaryKeywords: '',
+      canonicalUrl: '',
+      sitemapInclusion: true,
+      pageLanguage: 'en',
       ogTitle: '',
       ogDescription: '',
       ogImage: '',
       ogImageFile: null,
+      ogImageAlt: '',
+      ogImageWidth: '',
+      ogImageHeight: '',
+      ogImageType: '',
       ogType: 'website',
+      ogUrl: '',
       ogSiteName: '',
       twitterTitle: '',
       twitterDescription: '',
       twitterImage: '',
       twitterImageFile: null,
+      twitterImageAlt: '',
+      twitterSiteHandle: '',
       twitterType: 'summary_large_image',
       robot: 'index, follow',
+      selectedSchemas: [],
+      organizationSchema: '',
+      websiteSchema: '',
       articleSchema: '',
       authorSchema: '',
+      serviceSchema: '',
+      productSchema: '',
+      localBusinessSchema: '',
+      breadcrumbListSchema: '',
+      faqPageSchema: '',
+      eventSchema: '',
+      jobPostingSchema: '',
+      reviewSchema: '',
       status: true,
     },
     mode: 'onChange',
@@ -195,11 +193,34 @@ export default function SeoAddForm() {
   const { control, watch, setValue } = form;
   const selectedType = watch('type');
   const selectedFieldId = watch('fieldId');
+  const selectedSchemas = watch('selectedSchemas') || [];
 
   const { data: targets = [], isLoading: isTargetsLoading } =
     useGetSeoTargets(selectedType);
   const selectedTargetName =
     targets.find((t) => String(t._id) === String(selectedFieldId))?.name || '';
+
+  const handleImagePick = () => {
+    pickImageWithMeta((file, url, meta) => {
+      setOgPreview(url);
+      setValue('ogImageFile', file, { shouldDirty: true, shouldValidate: true });
+      setValue('ogImage', file.name, { shouldDirty: true });
+      setValue('twitterImage', file.name, { shouldDirty: true });
+      setValue('ogImageWidth', meta.width, { shouldDirty: true, shouldValidate: true });
+      setValue('ogImageHeight', meta.height, { shouldDirty: true, shouldValidate: true });
+      setValue('ogImageType', meta.type, { shouldDirty: true, shouldValidate: true });
+    });
+  };
+
+  const handleImageRemove = () => {
+    setOgPreview('');
+    setValue('ogImageFile', null);
+    setValue('ogImage', '');
+    setValue('twitterImage', '');
+    setValue('ogImageWidth', '');
+    setValue('ogImageHeight', '');
+    setValue('ogImageType', '');
+  };
 
   const onSubmit = async (values) => {
     try {
@@ -218,43 +239,29 @@ export default function SeoAddForm() {
         )}
         className="space-y-6"
       >
-        {/* ================= BASIC (12) & IMAGE (12) ================= */}
+        {/* ================= BASIC SEO DETAILS ================= */}
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-12 rounded-lg border bg-card p-6 shadow-sm space-y-4">
             <h3 className="text-base font-semibold">Basic SEO Details</h3>
             <div className="grid grid-cols-12 gap-4">
-              <div className="col-span-12 md:col-span-4">
-                <FormField
-                  control={control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Enter SEO title"
-                          disabled={isLoading}
-                          {...field}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="col-span-12 sm:col-span-6 md:col-span-4">
+              {/* Row 1: Type (3) | Target Page (4) | Page Language (3) | Status (2) */}
+              <div className="col-span-12 sm:col-span-6 md:col-span-3">
                 <FormField
                   control={control}
                   name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Type</FormLabel>
+                      <FormLabel>
+                        Type <span className="text-red-500">*</span>
+                      </FormLabel>
                       <Select
                         disabled={isLoading}
                         value={field.value}
                         onValueChange={(val) => {
                           field.onChange(val);
                           setValue('fieldId', '');
+                          setValue('slug', '');
+                          setValue('canonicalUrl', '');
                         }}
                       >
                         <FormControl>
@@ -270,6 +277,7 @@ export default function SeoAddForm() {
                           ))}
                         </SelectContent>
                       </Select>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -287,7 +295,11 @@ export default function SeoAddForm() {
                           ? 'Page'
                           : selectedType === 'blog'
                             ? 'Blog'
-                            : 'Service'}
+                            : selectedType === 'service'
+                              ? 'Service'
+                              : selectedType === 'casestudy'
+                                ? 'Case Study'
+                                : 'Team Member'}
                       </FormLabel>
                       <Popover open={targetOpen} onOpenChange={setTargetOpen}>
                         <PopoverTrigger asChild>
@@ -298,13 +310,15 @@ export default function SeoAddForm() {
                               role="combobox"
                               disabled={isLoading || isTargetsLoading}
                               className={cn(
-                                'w-full justify-between font-normal',
+                                'w-full justify-between font-normal overflow-hidden',
                                 !field.value && 'text-muted-foreground',
                               )}
                             >
-                              {isTargetsLoading
-                                ? 'Loading...'
-                                : selectedTargetName || 'Select item'}
+                              <span className="truncate">
+                                {isTargetsLoading
+                                  ? 'Loading...'
+                                  : selectedTargetName || 'Select item'}
+                              </span>
                               <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                           </FormControl>
@@ -327,6 +341,11 @@ export default function SeoAddForm() {
                                       key={item._id}
                                       onSelect={() => {
                                         setValue('fieldId', String(item._id));
+                                        setValue('slug', item.slug || '');
+                                        setValue(
+                                          'canonicalUrl',
+                                          item.canonicalUrl || '',
+                                        );
                                         setTargetOpen(false);
                                       }}
                                     >
@@ -339,7 +358,7 @@ export default function SeoAddForm() {
                                             : 'opacity-0',
                                         )}
                                       />
-                                      {item.name}
+                                      <span className="truncate">{item.name}</span>
                                     </CommandItem>
                                   ))}
                                 </CommandGroup>
@@ -353,46 +372,27 @@ export default function SeoAddForm() {
                 />
               </div>
 
-              <div className="col-span-12 md:col-span-6">
-                <FormField
-                  control={control}
-                  name="metaTitle"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Meta Title</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Enter meta title"
-                          disabled={isLoading}
-                          {...field}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              </div>
-
               <div className="col-span-12 sm:col-span-6 md:col-span-3">
                 <FormField
                   control={control}
-                  name="robot"
+                  name="pageLanguage"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Robot</FormLabel>
+                      <FormLabel>Page Language</FormLabel>
                       <Select
                         disabled={isLoading}
-                        value={field.value}
+                        value={field.value || 'en'}
                         onValueChange={field.onChange}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select robot tag" />
+                            <SelectValue placeholder="Select language" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {ROBOT_OPTIONS.map((r) => (
-                            <SelectItem key={r} value={r}>
-                              {r}
+                          {PAGE_LANGUAGE_OPTIONS.map((lang) => (
+                            <SelectItem key={lang.value} value={lang.value}>
+                              {lang.label}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -402,7 +402,7 @@ export default function SeoAddForm() {
                 />
               </div>
 
-              <div className="col-span-12 sm:col-span-6 md:col-span-3">
+              <div className="col-span-12 sm:col-span-6 md:col-span-2">
                 <FormField
                   control={control}
                   name="status"
@@ -429,13 +429,177 @@ export default function SeoAddForm() {
                 />
               </div>
 
+              {/* Row 2: Title (6) | Meta Title (6) */}
+              <div className="col-span-12 md:col-span-6">
+                <FormField
+                  control={control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Title <span className="text-red-500">*</span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Enter SEO title"
+                          disabled={isLoading}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="col-span-12 md:col-span-6">
+                <FormField
+                  control={control}
+                  name="metaTitle"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Meta Title <span className="text-red-500">*</span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Enter meta title"
+                          disabled={isLoading}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Row 3: Canonical URL (6) | Meta Robots (3) | Sitemap Inclusion (3) */}
+              <div className="col-span-12 md:col-span-6">
+                <FormField
+                  control={control}
+                  name="canonicalUrl"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Canonical URL</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="https://example.com/page"
+                          noAutoCapitalize
+                          disabled={isLoading}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="col-span-12 sm:col-span-6 md:col-span-3">
+                <FormField
+                  control={control}
+                  name="robot"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Meta Robots</FormLabel>
+                      <Select
+                        disabled={isLoading}
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select robot tag" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {ROBOT_OPTIONS.map((r) => (
+                            <SelectItem key={r} value={r}>
+                              {r}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="col-span-12 sm:col-span-6 md:col-span-3 flex items-end justify-center pb-1.5">
+                <FormField
+                  control={control}
+                  name="sitemapInclusion"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col items-center gap-2 space-y-0">
+                      <FormLabel className="cursor-pointer text-sm font-medium text-center">
+                        Sitemap Inclusion
+                      </FormLabel>
+                      <FormControl>
+                        <Switch
+                          checked={field.value !== false}
+                          onCheckedChange={field.onChange}
+                          disabled={isLoading}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Row 4: Primary Keyword (6) | Secondary Keywords (6) */}
+              <div className="col-span-12 md:col-span-6">
+                <FormField
+                  control={control}
+                  name="primaryKeyword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Primary Keyword</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          rows={3}
+                          placeholder="Enter primary keyword"
+                          disabled={isLoading}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="col-span-12 md:col-span-6">
+                <FormField
+                  control={control}
+                  name="secondaryKeywords"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Secondary Keywords</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          rows={3}
+                          placeholder="keyword1, keyword2, keyword3"
+                          disabled={isLoading}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Row 5: Meta Description | Meta Keywords */}
               <div className="col-span-12 md:col-span-6">
                 <FormField
                   control={control}
                   name="metaDescription"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Meta Description</FormLabel>
+                      <FormLabel>
+                        Meta Description <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Textarea
                           rows={3}
@@ -444,6 +608,7 @@ export default function SeoAddForm() {
                           {...field}
                         />
                       </FormControl>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -455,7 +620,7 @@ export default function SeoAddForm() {
                   name="metaKeyword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Meta Keyword</FormLabel>
+                      <FormLabel>Meta Keywords</FormLabel>
                       <FormControl>
                         <Textarea
                           rows={3}
@@ -464,6 +629,7 @@ export default function SeoAddForm() {
                           {...field}
                         />
                       </FormControl>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -482,17 +648,7 @@ export default function SeoAddForm() {
                   'flex h-28 w-28 items-center justify-center overflow-hidden rounded-lg border bg-gray-100',
                   !ogPreview && !isLoading && 'cursor-pointer',
                 )}
-                onClick={
-                  ogPreview || isLoading
-                    ? undefined
-                    : () =>
-                        pickImage((file, url) => {
-                          setOgPreview(url);
-                          setValue('ogImageFile', file);
-                          setValue('ogImage', file.name);
-                          setValue('twitterImage', file.name);
-                        })
-                }
+                onClick={ogPreview || isLoading ? undefined : handleImagePick}
               >
                 {ogPreview ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -510,22 +666,7 @@ export default function SeoAddForm() {
                 variant="outline"
                 size="sm"
                 className="absolute -top-1.5 -right-1.5 h-6 w-6 rounded-full p-0 bg-white border shadow-sm z-10"
-                onClick={
-                  ogPreview
-                    ? () => {
-                        setOgPreview('');
-                        setValue('ogImageFile', null);
-                        setValue('ogImage', '');
-                        setValue('twitterImage', '');
-                      }
-                    : () =>
-                        pickImage((file, url) => {
-                          setOgPreview(url);
-                          setValue('ogImageFile', file);
-                          setValue('ogImage', file.name);
-                          setValue('twitterImage', file.name);
-                        })
-                }
+                onClick={ogPreview ? handleImageRemove : handleImagePick}
                 disabled={isLoading}
               >
                 {ogPreview ? (
@@ -553,7 +694,9 @@ export default function SeoAddForm() {
                       name="ogTitle"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>OG Title</FormLabel>
+                          <FormLabel>
+                            OG Title <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
                             <Input
                               placeholder="Enter OG title"
@@ -561,6 +704,7 @@ export default function SeoAddForm() {
                               {...field}
                             />
                           </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -572,7 +716,9 @@ export default function SeoAddForm() {
                       name="ogType"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>OG Type</FormLabel>
+                          <FormLabel>
+                            OG Type <span className="text-red-500">*</span>
+                          </FormLabel>
                           <Select
                             disabled={isLoading}
                             value={field.value}
@@ -591,6 +737,7 @@ export default function SeoAddForm() {
                               ))}
                             </SelectContent>
                           </Select>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -610,6 +757,109 @@ export default function SeoAddForm() {
                               {...field}
                             />
                           </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-12 sm:col-span-6">
+                    <FormField
+                      control={control}
+                      name="ogUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>OG URL</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="https://example.com/page"
+                              noAutoCapitalize
+                              disabled={isLoading}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-12 sm:col-span-6">
+                    <FormField
+                      control={control}
+                      name="ogImageAlt"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>OG Image Alt</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Enter OG image alt text"
+                              disabled={isLoading}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-12 sm:col-span-4">
+                    <FormField
+                      control={control}
+                      name="ogImageWidth"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>OG Image Width</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Auto"
+                              readOnly
+                              disabled={isLoading}
+                              {...field}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-12 sm:col-span-4">
+                    <FormField
+                      control={control}
+                      name="ogImageHeight"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>OG Image Height</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Auto"
+                              readOnly
+                              disabled={isLoading}
+                              {...field}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-12 sm:col-span-4">
+                    <FormField
+                      control={control}
+                      name="ogImageType"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>OG Image Type</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Auto"
+                              readOnly
+                              noAutoCapitalize
+                              disabled={isLoading}
+                              {...field}
+                            />
+                          </FormControl>
                         </FormItem>
                       )}
                     />
@@ -621,7 +871,10 @@ export default function SeoAddForm() {
                       name="ogDescription"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>OG Description</FormLabel>
+                          <FormLabel>
+                            OG Description{' '}
+                            <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
                             <Textarea
                               rows={3}
@@ -630,6 +883,7 @@ export default function SeoAddForm() {
                               {...field}
                             />
                           </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -647,7 +901,10 @@ export default function SeoAddForm() {
                       name="twitterTitle"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Twitter Title</FormLabel>
+                          <FormLabel>
+                            Twitter Title{' '}
+                            <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
                             <Input
                               placeholder="Enter Twitter title"
@@ -655,18 +912,22 @@ export default function SeoAddForm() {
                               {...field}
                             />
                           </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
 
-                  <div className="col-span-12">
+                  <div className="col-span-12 sm:col-span-6">
                     <FormField
                       control={control}
                       name="twitterType"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Twitter Type</FormLabel>
+                          <FormLabel>
+                            Twitter Card Type{' '}
+                            <span className="text-red-500">*</span>
+                          </FormLabel>
                           <Select
                             disabled={isLoading}
                             value={field.value}
@@ -685,6 +946,48 @@ export default function SeoAddForm() {
                               ))}
                             </SelectContent>
                           </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-12 sm:col-span-6">
+                    <FormField
+                      control={control}
+                      name="twitterSiteHandle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Twitter Site Handle</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="@yourhandle"
+                              noAutoCapitalize
+                              disabled={isLoading}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-span-12">
+                    <FormField
+                      control={control}
+                      name="twitterImageAlt"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Twitter Image Alt</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Enter Twitter image alt text"
+                              disabled={isLoading}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -696,7 +999,10 @@ export default function SeoAddForm() {
                       name="twitterDescription"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Twitter Description</FormLabel>
+                          <FormLabel>
+                            Twitter Description{' '}
+                            <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
                             <Textarea
                               rows={3}
@@ -705,6 +1011,7 @@ export default function SeoAddForm() {
                               {...field}
                             />
                           </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -717,44 +1024,64 @@ export default function SeoAddForm() {
 
         {/* ================= SCHEMA MARKUP ================= */}
         <div className="rounded-lg border bg-card p-6 shadow-sm space-y-4">
-          <h3 className="text-base font-semibold">Schema Markup</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField
-              control={control}
-              name="articleSchema"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Article Schema</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      rows={4}
-                      placeholder="Paste Article JSON-LD schema..."
-                      disabled={isLoading}
-                      {...field}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={control}
-              name="authorSchema"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Author Schema</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      rows={4}
-                      placeholder="Paste Author JSON-LD schema..."
-                      disabled={isLoading}
-                      {...field}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 className="text-base font-semibold">Schema Markup</h3>
+              <a
+                href="https://www.hyplap.com/SEOSchemaGenerator.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block mt-1 text-sm font-semibold text-primary cursor-pointer no-underline"
+              >
+                Click here to generate the schema
+              </a>
+            </div>
+            <div className="w-full sm:w-[320px]">
+              <MultiSelectCombobox
+                options={SEO_SCHEMA_OPTIONS}
+                value={selectedSchemas}
+                onChange={(next) =>
+                  setValue('selectedSchemas', next, { shouldDirty: true })
+                }
+                getLabel={(item) => item.label}
+                placeholder="Select Schemas"
+                searchPlaceholder="Search Schemas..."
+                emptyText="No schema found."
+                disabled={isLoading}
+              />
+            </div>
           </div>
+
+          {selectedSchemas.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              {selectedSchemas.map((schemaKey) => {
+                const meta = SEO_SCHEMA_OPTIONS.find(
+                  (opt) => opt._id === schemaKey,
+                );
+                if (!meta) return null;
+                return (
+                  <FormField
+                    key={schemaKey}
+                    control={control}
+                    name={schemaKey}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{meta.label} Schema</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            rows={6}
+                            placeholder={meta.placeholder}
+                            disabled={isLoading}
+                            {...field}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end gap-3 border-t pt-4">

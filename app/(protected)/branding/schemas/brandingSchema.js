@@ -32,4 +32,7 @@ export const BrandingSchema = z.object({
   removeSidebarLogo: z.boolean().optional().default(false),
   removeSmallSidebarLogo: z.boolean().optional().default(false),
   removeFavicon: z.boolean().optional().default(false),
+  googleAnalytics4: z.string().trim().optional().default(''),
+  metaPixel: z.string().trim().optional().default(''),
+  googleTagManager: z.string().trim().optional().default(''),
 });
