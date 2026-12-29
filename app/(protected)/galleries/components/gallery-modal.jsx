@@ -58,7 +58,7 @@ import {
 } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Spinner } from '@/components/ui/spinners';
-import { GallerySchema } from '../schemas/gallerySchema';
+import { GallerySchema, MAX_GALLERY_IMAGES } from '../schemas/gallerySchema';
 
 const ACCEPTED_IMAGE_EXTENSIONS = '.jpg,.jpeg,.png,.webp';
 const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -233,6 +233,14 @@ const GalleryFormModal = ({
   }, [open, isCategoriesLoading, galleryCategories, form]);
 
   const handleMultiImageSelect = () => {
+    const remainingSlots = MAX_GALLERY_IMAGES - visibleFieldIndexes.length;
+    if (remainingSlots <= 0) {
+      showErrorToast(
+        `Maximum ${MAX_GALLERY_IMAGES} images are allowed at a time.`,
+      );
+      return;
+    }
+
     const input = window.document.createElement('input');
     input.type = 'file';
     input.accept = ACCEPTED_IMAGE_EXTENSIONS;
@@ -241,7 +249,7 @@ const GalleryFormModal = ({
       const selectedFiles = Array.from(e.target.files || []);
       if (selectedFiles.length === 0) return;
 
-      const validFiles = [];
+      let validFiles = [];
       for (const file of selectedFiles) {
         if (!isAcceptedImage(file)) {
           showErrorToast(
@@ -257,6 +265,13 @@ const GalleryFormModal = ({
       }
 
       if (validFiles.length === 0) return;
+
+      if (validFiles.length > remainingSlots) {
+        showErrorToast(
+          `Maximum ${MAX_GALLERY_IMAGES} images are allowed at a time. Only the first ${remainingSlots} image(s) were added.`,
+        );
+        validFiles = validFiles.slice(0, remainingSlots);
+      }
 
       const startIndex = fields.length;
       const newRows = [];
@@ -479,12 +494,14 @@ const GalleryFormModal = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-md font-medium text-mono">
-                    Gallery Images ({visibleFieldIndexes.length}){' '}
+                    Gallery Images ({visibleFieldIndexes.length}/
+                    {MAX_GALLERY_IMAGES}){' '}
                     <span className="text-red-500">*</span>
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Select one or multiple images. All selected images appear in
-                    the boxes below.
+                    Select one or multiple images (maximum {MAX_GALLERY_IMAGES}{' '}
+                    images allowed at a time). All selected images appear in the
+                    boxes below.
                   </p>
                 </div>
                 <Button
@@ -492,7 +509,9 @@ const GalleryFormModal = ({
                   variant="primary"
                   size="sm"
                   onClick={handleMultiImageSelect}
-                  disabled={isLoading}
+                  disabled={
+                    isLoading || visibleFieldIndexes.length >= MAX_GALLERY_IMAGES
+                  }
                   className="flex items-center gap-2 shrink-0"
                 >
                   <PlusCircle className="h-4 w-4" />

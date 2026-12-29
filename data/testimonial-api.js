@@ -53,6 +53,8 @@ const createTestimonialPayload = async (testimonialData, id) => {
     comment: testimonialData.comment,
     rating: testimonialData.rating,
     location: testimonialData.location || '',
+    designation: testimonialData.designation || '',
+    companyName: testimonialData.companyName || '',
     sequence: testimonialData.sequence,
     status: testimonialData.status === 'active',
     isGeneral: testimonialData.category === 'general',

@@ -1046,6 +1046,9 @@ export default function BlogAddForm() {
                       <Plus className="mr-1 h-4 w-4" /> Add
                     </Button>
                   </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Type a keyword and press Enter (or click Add Keyword). Maximum {MAX_KEYWORDS} keywords allowed.
+                  </p>
                 </div>
               </div>
 
@@ -1281,7 +1284,7 @@ export default function BlogAddForm() {
                         </div>
 
                         <div className="space-y-1">
-                          <FormLabel className="text-xs">Sequence *</FormLabel>
+                          <FormLabel className="text-xs">Sequence <span className="text-red-500">*</span></FormLabel>
                           <Input
                             type="number"
                             min={1}

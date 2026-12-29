@@ -37,7 +37,7 @@ export const SeoSchema = z.object({
   type: z.enum(['static', 'blog', 'service', 'casestudy', 'team'], {
     errorMap: () => ({ message: 'Type is required' }),
   }),
-  fieldId: z.string().trim().optional().default(''),
+  fieldId: z.string().trim().min(1, { message: 'Target item is required' }),
   slug: optionalTextMin2('URL slug'),
   metaTitle: requiredTextMin2('Meta title'),
   metaDescription: requiredTextMin2('Meta description'),

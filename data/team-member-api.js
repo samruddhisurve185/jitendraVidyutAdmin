@@ -43,6 +43,18 @@ const showError = (error, fallback) => {
   );
 };
 
+export const useGetTeamMemberServiceOptions = () =>
+  useQuery({
+    queryKey: ['team-member-service-options'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get('/service/get');
+      return Array.isArray(data?.data) ? data.data : [];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+
 export const useGetTeamMembers = ({
   page = 1,
   limit = 10,
@@ -88,6 +100,11 @@ export const useCreateTeamMember = () => {
         phone: memberData.phone,
         designation: memberData.designation,
         department: memberData.department || '',
+        enrollNumber: memberData.enrollNumber || '',
+        customField: memberData.customField || '',
+        services: Array.isArray(memberData.services)
+          ? memberData.services
+          : [],
         bio: memberData.bio || '',
         linkedinLink: memberData.linkedinLink || '',
         othersocialMediaLink1: memberData.othersocialMediaLink1 || '',
@@ -126,6 +143,11 @@ export const useUpdateTeamMember = () => {
         phone: memberData.phone,
         designation: memberData.designation,
         department: memberData.department || '',
+        enrollNumber: memberData.enrollNumber || '',
+        customField: memberData.customField || '',
+        services: Array.isArray(memberData.services)
+          ? memberData.services
+          : [],
         bio: memberData.bio || '',
         linkedinLink: memberData.linkedinLink || '',
         othersocialMediaLink1: memberData.othersocialMediaLink1 || '',

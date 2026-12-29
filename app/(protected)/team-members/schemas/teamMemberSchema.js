@@ -63,6 +63,23 @@ export const TeamMemberSchema = z
       .refine((val) => !val || val.length >= 2, {
         message: 'Department must be at least 2 characters',
       }),
+    enrollNumber: z
+      .string()
+      .trim()
+      .optional()
+      .default('')
+      .refine((val) => !val || val.length >= 2, {
+        message: 'Enroll number must be at least 2 characters',
+      }),
+    customField: z
+      .string()
+      .trim()
+      .optional()
+      .default('')
+      .refine((val) => !val || val.length >= 2, {
+        message: 'Custom field must be at least 2 characters',
+      }),
+    services: z.array(z.string()).optional().default([]),
     bio: z.preprocess(
       (val) => {
         if (typeof val !== 'string') return undefined;

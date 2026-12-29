@@ -313,6 +313,42 @@ const CaseStudyListTable = () => {
         },
       },
       {
+        id: 'caseStudyCategory',
+        header: 'Category',
+        size: 160,
+        cell: ({ row }) => (
+          <span className="text-sm">
+            {row.original.caseStudyCategory?.name || '-'}
+          </span>
+        ),
+        meta: {
+          skeleton: <Skeleton className="h-4 w-28" />,
+          cellClassName: 'border-r',
+        },
+      },
+      // {
+      //   id: 'services',
+      //   header: 'Services',
+      //   size: 180,
+      //   cell: ({ row }) => {
+      //     const serviceTitles = Array.isArray(row.original.services)
+      //       ? row.original.services
+      //           .map((s) => (s && typeof s === 'object' ? s.title : ''))
+      //           .filter(Boolean)
+      //           .join(', ')
+      //       : '';
+      //     return (
+      //       <span className="text-sm line-clamp-2">
+      //         {serviceTitles || '-'}
+      //       </span>
+      //     );
+      //   },
+      //   meta: {
+      //     skeleton: <Skeleton className="h-4 w-28" />,
+      //     cellClassName: 'border-r',
+      //   },
+      // },
+      {
         id: 'tags',
         accessorKey: 'tags',
         header: 'Tags',

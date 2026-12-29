@@ -19,12 +19,12 @@ export const FaqSchema = z
       .min(1, 'Sequence must be greater than 0')
       .max(999, 'Sequence must be less than 1000'),
     status: z.string().min(1, 'Status is required'),
-    faqType: z.enum(['home', 'general', 'service', 'blog']),
+    faqType: z.enum(['home', 'general', 'service', 'blog', 'casestudy']),
     fieldId: z.string().optional().default(''),
   })
   .superRefine((data, ctx) => {
     if (
-      (data.faqType === 'service' || data.faqType === 'blog') &&
+      ['service', 'blog', 'casestudy'].includes(data.faqType) &&
       (!data.fieldId || !data.fieldId.trim())
     ) {
       ctx.addIssue({
@@ -33,7 +33,9 @@ export const FaqSchema = z
         message:
           data.faqType === 'service'
             ? 'Please select a service'
-            : 'Please select a blog',
+            : data.faqType === 'blog'
+              ? 'Please select a blog'
+              : 'Please select a case study',
       });
     }
   });

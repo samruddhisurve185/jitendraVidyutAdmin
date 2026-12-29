@@ -108,10 +108,7 @@ export const ServiceSchema = z.object({
     .string()
     .trim()
     .min(2, { message: 'Title must be at least 2 characters' })
-    .max(180, { message: 'Title must be at most 180 characters' })
-    .regex(/^[^0-9]+$/, {
-      message: 'Title must contain only text',
-    }),
+    .max(250, { message: 'Title must be at most 250 characters' }),
   subtitle: z
     .string()
     .trim()
@@ -135,9 +132,7 @@ export const ServiceSchema = z.object({
       message: 'Cover image alt must be at least 2 characters',
     }),
   removeCoverImage: z.boolean().optional().default(false),
-  description1: z.string().refine((val) => stripHtml(val).length > 0, {
-    message: 'Description 1 is required',
-  }),
+  description1: z.string().optional().default(''),
   description2: z.string().optional().default(''),
   serviceSectionCount: z.preprocess(
     (val) => {

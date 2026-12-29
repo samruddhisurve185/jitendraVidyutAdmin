@@ -1200,6 +1200,9 @@ export default function AiGeneratedBlogPage() {
                       <Plus className="h-4 w-4 mr-1" /> Add
                     </Button>
                   </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Type a keyword and press Enter (or click Add Keyword). Maximum {MAX_KEYWORDS} keywords allowed.
+                  </p>
                 </div>
               </div>
 

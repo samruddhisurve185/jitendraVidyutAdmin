@@ -273,7 +273,7 @@ const EnquiryView = () => {
             </div>
 
             <DetailItem icon={FileText} label="Subject">
-              {enquiry.subject || '-'}
+              {enquiry.serviceId?.title || enquiry.subject || '-'}
             </DetailItem>
 
             <DetailItem icon={MessageSquare} label="Message">

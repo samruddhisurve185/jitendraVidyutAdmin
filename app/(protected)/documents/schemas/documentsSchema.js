@@ -62,7 +62,7 @@ export const DocumentSchema = z.object({
       if (activeRows.length === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: 'At least one file or cover image row is required.',
+          message: 'Add at least one PDF or cover image.',
         });
         return;
       }
@@ -80,8 +80,7 @@ export const DocumentSchema = z.object({
       if (hasInvalidRow) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message:
-            'Each row must have at least a document file or a cover image.',
+          message: 'Upload a PDF or cover image.',
         });
       }
     }),

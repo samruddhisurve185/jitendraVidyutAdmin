@@ -203,12 +203,24 @@ export default function SeoAddForm() {
   const handleImagePick = () => {
     pickImageWithMeta((file, url, meta) => {
       setOgPreview(url);
-      setValue('ogImageFile', file, { shouldDirty: true, shouldValidate: true });
+      setValue('ogImageFile', file, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
       setValue('ogImage', file.name, { shouldDirty: true });
       setValue('twitterImage', file.name, { shouldDirty: true });
-      setValue('ogImageWidth', meta.width, { shouldDirty: true, shouldValidate: true });
-      setValue('ogImageHeight', meta.height, { shouldDirty: true, shouldValidate: true });
-      setValue('ogImageType', meta.type, { shouldDirty: true, shouldValidate: true });
+      setValue('ogImageWidth', meta.width, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      setValue('ogImageHeight', meta.height, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      setValue('ogImageType', meta.type, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
     });
   };
 
@@ -259,7 +271,7 @@ export default function SeoAddForm() {
                         value={field.value}
                         onValueChange={(val) => {
                           field.onChange(val);
-                          setValue('fieldId', '');
+                          setValue('fieldId', '', { shouldValidate: true });
                           setValue('slug', '');
                           setValue('canonicalUrl', '');
                         }}
@@ -299,7 +311,8 @@ export default function SeoAddForm() {
                               ? 'Service'
                               : selectedType === 'casestudy'
                                 ? 'Case Study'
-                                : 'Team Member'}
+                                : 'Team Member'}{' '}
+                        <span className="text-red-500">*</span>
                       </FormLabel>
                       <Popover open={targetOpen} onOpenChange={setTargetOpen}>
                         <PopoverTrigger asChild>
@@ -340,7 +353,10 @@ export default function SeoAddForm() {
                                       value={item.name}
                                       key={item._id}
                                       onSelect={() => {
-                                        setValue('fieldId', String(item._id));
+                                        setValue('fieldId', String(item._id), {
+                                          shouldValidate: true,
+                                          shouldDirty: true,
+                                        });
                                         setValue('slug', item.slug || '');
                                         setValue(
                                           'canonicalUrl',
@@ -358,7 +374,9 @@ export default function SeoAddForm() {
                                             : 'opacity-0',
                                         )}
                                       />
-                                      <span className="truncate">{item.name}</span>
+                                      <span className="truncate">
+                                        {item.name}
+                                      </span>
                                     </CommandItem>
                                   ))}
                                 </CommandGroup>
@@ -367,6 +385,7 @@ export default function SeoAddForm() {
                           </Command>
                         </PopoverContent>
                       </Popover>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -1031,9 +1050,10 @@ export default function SeoAddForm() {
                 href="https://www.hyplap.com/SEOSchemaGenerator.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block mt-1 text-sm font-semibold text-primary cursor-pointer no-underline"
+                className="inline-flex items-center gap-1 mt-1 text-sm font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer no-underline"
               >
                 Click here to generate the schema
+                <span aria-hidden="true">←</span>
               </a>
             </div>
             <div className="w-full sm:w-[320px]">

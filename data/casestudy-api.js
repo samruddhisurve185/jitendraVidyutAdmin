@@ -75,6 +75,30 @@ const prepareMediaPayload = async (mediaRows = [], caseStudyName = '') => {
   return prepared;
 };
 
+export const useGetCaseStudyCategoryOptions = () =>
+  useQuery({
+    queryKey: ['casestudy-category-options'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get('/case-study-category/get');
+      return Array.isArray(data?.data) ? data.data : [];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+
+export const useGetCaseStudyServiceOptions = () =>
+  useQuery({
+    queryKey: ['casestudy-service-options'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get('/service/get');
+      return Array.isArray(data?.data) ? data.data : [];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+
 export const useGetCaseStudies = ({
   page = 1,
   limit = 10,
@@ -129,8 +153,24 @@ export const useCreateCaseStudy = () => {
         values.name,
       );
 
+      const faqs = (values.faqs || [])
+        .map((faq, idx) => ({
+          ...(faq?._id ? { _id: faq._id } : {}),
+          question: faq?.question?.trim() || '',
+          answer: faq?.answer?.trim() || '',
+          sequence:
+            faq?.sequence !== '' && faq?.sequence !== undefined
+              ? Number(faq.sequence)
+              : idx + 1,
+          status: faq?.status !== false,
+        }))
+        .filter((f) => f.question && f.answer);
+
       const { data } = await axiosInstance.post('/case-study/add', {
+        caseStudyCategory: values.caseStudyCategory || null,
+        services: Array.isArray(values.services) ? values.services : [],
         name: values.name,
+        subtitle: values.subtitle || '',
         imageKey,
         imageAlt: createImageAlt(values.imageAlt, values.name),
         tags: values.tags || '',
@@ -139,6 +179,7 @@ export const useCreateCaseStudy = () => {
         date: values.date || null,
         status: values.status === 'active',
         caseStudyMedia,
+        faqs,
       });
 
       return data;
@@ -166,9 +207,25 @@ export const useUpdateCaseStudy = () => {
         values.name,
       );
 
+      const faqs = (values.faqs || [])
+        .map((faq, idx) => ({
+          ...(faq?._id ? { _id: faq._id } : {}),
+          question: faq?.question?.trim() || '',
+          answer: faq?.answer?.trim() || '',
+          sequence:
+            faq?.sequence !== '' && faq?.sequence !== undefined
+              ? Number(faq.sequence)
+              : idx + 1,
+          status: faq?.status !== false,
+        }))
+        .filter((f) => f.question && f.answer);
+
       const { data } = await axiosInstance.post('/case-study/update', {
         id: values.id,
+        caseStudyCategory: values.caseStudyCategory || null,
+        services: Array.isArray(values.services) ? values.services : [],
         name: values.name,
+        subtitle: values.subtitle || '',
         imageKey,
         imageAlt: createImageAlt(values.imageAlt, values.name),
         removeImage:
@@ -179,6 +236,7 @@ export const useUpdateCaseStudy = () => {
         date: values.date || null,
         status: values.status === 'active',
         caseStudyMedia,
+        faqs,
       });
 
       return data;

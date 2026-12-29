@@ -43,7 +43,37 @@ const CaseStudyMediaItemSchema = z.object({
   removed: z.boolean().optional().default(false),
 });
 
+export const CaseStudyFaqSchema = z.object({
+  _id: z.string().optional(),
+  question: z
+    .string()
+    .trim()
+    .min(1, { message: 'Question is required' })
+    .min(2, { message: 'Question must be at least 2 characters' }),
+  answer: z
+    .string()
+    .trim()
+    .min(1, { message: 'Answer is required' })
+    .min(2, { message: 'Answer must be at least 2 characters' }),
+  sequence: z.preprocess(
+    (val) => {
+      if (val === '' || val === null || val === undefined) return undefined;
+      return Number(val);
+    },
+    z
+      .number({
+        required_error: 'Sequence is required',
+        invalid_type_error: 'Sequence must be a number',
+      })
+      .int({ message: 'Sequence must be a whole number' })
+      .min(1, { message: 'Sequence must be greater than 0' }),
+  ),
+  status: z.boolean().optional().default(true),
+});
+
 export const CaseStudySchema = z.object({
+  caseStudyCategory: z.string().trim().optional().default(''),
+  services: z.array(z.string()).optional().default([]),
   name: z
     .string()
     .trim()
@@ -51,6 +81,15 @@ export const CaseStudySchema = z.object({
     .max(180, { message: 'Name must be at most 180 characters' })
     .regex(/^[^0-9]+$/, {
       message: 'Name must contain only text',
+    }),
+
+  subtitle: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Subtitle must be at least 2 characters',
     }),
 
   image: z.any().optional().nullable(),
@@ -94,8 +133,6 @@ export const CaseStudySchema = z.object({
     .optional()
     .default([])
     .superRefine((rows, ctx) => {
-      const seenSequences = new Map();
-
       rows.forEach((row, index) => {
         if (row.removed) return;
 
@@ -113,18 +150,8 @@ export const CaseStudySchema = z.object({
             path: [index, 'file'],
           });
         }
-
-        if (row.sequence !== undefined && row.sequence !== null) {
-          if (seenSequences.has(row.sequence)) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: 'Duplicate sequence numbers are not allowed',
-              path: [index, 'sequence'],
-            });
-          } else {
-            seenSequences.set(row.sequence, index);
-          }
-        }
       });
     }),
+
+  faqs: z.array(CaseStudyFaqSchema).optional().default([]),
 });

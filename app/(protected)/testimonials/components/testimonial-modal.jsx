@@ -98,6 +98,8 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
       sequence: 0,
       status: 'active',
       location: '',
+      designation: '',
+      companyName: '',
       category: 'general',
       fieldId: [],
       comment: '',
@@ -141,6 +143,8 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
             : Number(testimonial.sequence),
         status: testimonial.status ? 'active' : 'inactive',
         location: testimonial.location || '',
+        designation: testimonial.designation || '',
+        companyName: testimonial.companyName || '',
         category: testimonial.isGeneral ? 'general' : 'service',
         fieldId: testimonial.isGeneral ? [] : existingFieldIds,
         comment: testimonial.comment || '',
@@ -164,6 +168,8 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
         sequence: 0,
         status: 'active',
         location: '',
+        designation: '',
+        companyName: '',
         category: 'general',
         fieldId: [],
         comment: '',
@@ -667,6 +673,45 @@ const TestimonialFormModal = ({ open, onClose, testimonial, mode = 'add' }) => {
                   />
                 )}
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="designation"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Designation</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter designation"
+                        {...field}
+                        value={field.value || ''}
+                        disabled={isLoading}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="companyName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Company Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter company name"
+                        {...field}
+                        value={field.value || ''}
+                        disabled={isLoading}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

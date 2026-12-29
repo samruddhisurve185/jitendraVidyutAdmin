@@ -5,10 +5,10 @@ export const CareerSchema = z.object({
     .string()
     .trim()
     .min(2, { message: 'Name must be at least 2 characters' })
-    .max(180, { message: 'Name must be at most 180 characters' })
-    .regex(/^[^0-9]+$/, {
-      message: 'Name must contain only text',
-    }),
+    .max(180, { message: 'Name must be at most 180 characters' }),
+    // .regex(/^[^0-9]+$/, {
+    //   message: 'Name must contain only text',
+    // }),
   // .regex(/^[A-Za-z0-9&.\-/',\s]+$/, {
   //   message:
   //     'Name must contain only letters, numbers, and certain special characters.',

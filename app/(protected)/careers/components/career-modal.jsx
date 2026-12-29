@@ -142,6 +142,7 @@ const CareerFormModal = ({
     { value: 'remote', label: 'Remote' },
     { value: 'hybrid', label: 'Hybrid' },
     { value: 'onsite', label: 'Onsite' },
+    { value: 'work from office', label: 'Work From Office' },
   ];
 
   return (

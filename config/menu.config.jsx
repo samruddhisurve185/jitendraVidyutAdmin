@@ -160,11 +160,22 @@ export const MENU_SIDEBAR = [
     path: '/industries',
     permission: 'view-websitemanagement-industries',
   },
+
   {
-    title: 'Case Studies',
+    title: 'Case Study Library',
     icon: BookOpenText,
-    path: '/casestudies',
-    permission: 'view-websitemanagement-casestudies',
+    children: [
+      {
+        title: 'Case Study Categories',
+        path: '/case-study-category',
+        permission: 'view-websitemanagement-casestudiescategories',
+      },
+      {
+        title: 'Case Studies',
+        path: '/casestudies',
+        permission: 'view-websitemanagement-casestudies',
+      },
+    ],
   },
   {
     title: 'Testimonials',

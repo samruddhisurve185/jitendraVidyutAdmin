@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidPhoneNumber } from 'react-phone-number-input';
 
 export const ENQUIRY_STATUSES = [
   'New',
@@ -58,13 +59,13 @@ export const EnquiryAddSchema = z.object({
     .string()
     .trim()
     .nonempty({ message: 'Country code is required' })
-    .max(10, { message: 'Country code is too long' }),
+    .regex(/^\+\d+$/, { message: 'Enter valid country code' }),
   phone: z
     .string()
     .trim()
     .nonempty({ message: 'Phone number is required' })
-    .regex(/^[0-9\s-]{6,15}$/, {
-      message: 'Please enter a valid phone number',
+    .refine((value) => isValidPhoneNumber(value || ''), {
+      message: 'Please enter valid phone number',
     }),
   email: z
     .string()
@@ -75,12 +76,12 @@ export const EnquiryAddSchema = z.object({
       (val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
       { message: 'Please enter a valid email address' },
     ),
-  subject: z
+  serviceId: z
     .string()
     .trim()
-    .nonempty({ message: 'Subject is required' })
-    .min(2, { message: 'Subject must be at least 2 characters' })
-    .max(150, { message: 'Subject must be less than 150 characters' }),
+    .nonempty({ message: 'Please select a service' }),
+  subject: z.string().trim().optional().default(''),
+  consentFlag: z.boolean().default(true),
   message: z
     .string()
     .trim()

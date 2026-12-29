@@ -270,11 +270,11 @@ const EnquiryList = () => {
       },
       {
         accessorKey: 'subject',
-        header: 'Subject',
+        header: 'Service',
         size: 180,
         cell: ({ row }) => (
           <span className="text-sm font-medium text-mono line-clamp-2">
-            {row.original.subject || '-'}
+            {row.original.serviceId?.title || row.original.subject || '-'}
           </span>
         ),
         meta: {
@@ -305,34 +305,34 @@ const EnquiryList = () => {
           cellClassName: 'border-r',
         },
       },
-      {
-        accessorKey: 'followupdate',
-        header: 'Follow Up Date',
-        size: 165,
-        cell: ({ row }) => (
-          <span className="text-sm text-mono">
-            {formatDateTime(row.original.followupdate)}
-          </span>
-        ),
-        meta: {
-          skeleton: <Skeleton className="h-4 w-32" />,
-          cellClassName: 'border-r',
-        },
-      },
-      {
-        accessorKey: 'adminRemark',
-        header: 'Admin Remark',
-        size: 180,
-        cell: ({ row }) => (
-          <span className="text-sm text-muted-foreground line-clamp-2">
-            {row.original.adminRemark || '-'}
-          </span>
-        ),
-        meta: {
-          skeleton: <Skeleton className="h-4 w-32" />,
-          cellClassName: 'border-r',
-        },
-      },
+      // {
+      //   accessorKey: 'followupdate',
+      //   header: 'Follow Up Date',
+      //   size: 165,
+      //   cell: ({ row }) => (
+      //     <span className="text-sm text-mono">
+      //       {formatDateTime(row.original.followupdate)}
+      //     </span>
+      //   ),
+      //   meta: {
+      //     skeleton: <Skeleton className="h-4 w-32" />,
+      //     cellClassName: 'border-r',
+      //   },
+      // },
+      // {
+      //   accessorKey: 'adminRemark',
+      //   header: 'Admin Remark',
+      //   size: 180,
+      //   cell: ({ row }) => (
+      //     <span className="text-sm text-muted-foreground line-clamp-2">
+      //       {row.original.adminRemark || '-'}
+      //     </span>
+      //   ),
+      //   meta: {
+      //     skeleton: <Skeleton className="h-4 w-32" />,
+      //     cellClassName: 'border-r',
+      //   },
+      // },
       {
         accessorKey: 'status',
         header: 'Status',

@@ -41,6 +41,18 @@ const showError = (error, fallback) => {
   );
 };
 
+export const useGetEnquiryServiceOptions = () =>
+  useQuery({
+    queryKey: ['enquiry-service-options'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get('/service/get');
+      return Array.isArray(data?.data) ? data.data : [];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+
 export const useGetEnquiries = ({
   page = 1,
   limit = 10,
@@ -98,7 +110,9 @@ export const useCreateEnquiry = () => {
         countryCode: enquiryData.countryCode,
         phone: enquiryData.phone,
         email: enquiryData.email || '',
-        subject: enquiryData.subject,
+        serviceId: enquiryData.serviceId,
+        subject: enquiryData.subject || '',
+        consentFlag: true,
         message: enquiryData.message,
         adminRemark: enquiryData.adminRemark || '',
         followupdate: enquiryData.followupdate || null,

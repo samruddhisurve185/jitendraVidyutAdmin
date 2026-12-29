@@ -291,7 +291,7 @@ export default function SeoEditForm({ seoId, initialData, seoData }) {
                         value={field.value}
                         onValueChange={(val) => {
                           field.onChange(val);
-                          setValue('fieldId', '');
+                          setValue('fieldId', '', { shouldValidate: true });
                           setValue('slug', '');
                           setValue('canonicalUrl', '');
                         }}
@@ -331,7 +331,8 @@ export default function SeoEditForm({ seoId, initialData, seoData }) {
                               ? 'Service'
                               : selectedType === 'casestudy'
                                 ? 'Case Study'
-                                : 'Team Member'}
+                                : 'Team Member'}{' '}
+                        <span className="text-red-500">*</span>
                       </FormLabel>
                       <Popover open={targetOpen} onOpenChange={setTargetOpen}>
                         <PopoverTrigger asChild>
@@ -372,7 +373,14 @@ export default function SeoEditForm({ seoId, initialData, seoData }) {
                                       value={target.name}
                                       key={target._id}
                                       onSelect={() => {
-                                        setValue('fieldId', String(target._id));
+                                        setValue(
+                                          'fieldId',
+                                          String(target._id),
+                                          {
+                                            shouldValidate: true,
+                                            shouldDirty: true,
+                                          },
+                                        );
                                         setValue('slug', target.slug || '');
                                         setValue(
                                           'canonicalUrl',
@@ -401,6 +409,7 @@ export default function SeoEditForm({ seoId, initialData, seoData }) {
                           </Command>
                         </PopoverContent>
                       </Popover>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />

@@ -4,13 +4,20 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { FILE_MESSAGES, FILE_SIZES } from '@/constants/fileConstants';
-import { useUpdateCaseStudy } from '@/data/casestudy-api';
+import {
+  useGetCaseStudyCategoryOptions,
+  useGetCaseStudyServiceOptions,
+  useUpdateCaseStudy,
+} from '@/data/casestudy-api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RiErrorWarningFill } from '@remixicon/react';
 import {
+  Check,
+  ChevronDown,
   Image as ImageIcon,
   Pencil,
   Plus,
+  PlusCircle,
   Trash,
   Video,
   X,
@@ -25,6 +32,14 @@ import { usePermission } from '@/hooks/use-permission';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
 import {
   Dialog,
   DialogContent,
@@ -41,6 +56,12 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -49,7 +70,9 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinners';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 import { CaseStudySchema } from '../schema/caseStudySchema';
+import MultiSelectCombobox from '../../blogs/components/multi-select-combobox';
 
 const SummernoteEditor = dynamic(
   () => import('../../hyplapcomp/components/SummernoteEditor'),
@@ -115,8 +138,18 @@ const showInfoToast = (message) => {
   );
 };
 
+const emptyFaq = (seq = 1) => ({
+  question: '',
+  answer: '',
+  sequence: seq,
+  status: true,
+});
+
 const EMPTY_VALUES = {
+  caseStudyCategory: '',
+  services: [],
   name: '',
+  subtitle: '',
   image: null,
   removeImage: false,
   imageAlt: '',
@@ -126,6 +159,7 @@ const EMPTY_VALUES = {
   date: '',
   status: 'active',
   caseStudyMedia: [],
+  faqs: [],
 };
 
 const CaseStudyEditForm = ({ caseStudy }) => {
@@ -137,14 +171,38 @@ const CaseStudyEditForm = ({ caseStudy }) => {
   const [isImageAltEdited, setIsImageAltEdited] = useState(false);
   const [previewModalUrl, setPreviewModalUrl] = useState(null);
   const [tagInput, setTagInput] = useState('');
+  const [categoryOpen, setCategoryOpen] = useState(false);
 
   const updateMutation = useUpdateCaseStudy();
   const isLoading = updateMutation.isPending;
+  const {
+    data: categoryOptions = [],
+    isLoading: isCategoriesLoading,
+    refetch: refetchCategories,
+  } = useGetCaseStudyCategoryOptions();
+  const {
+    data: serviceOptions = [],
+    isLoading: isServicesLoading,
+    refetch: refetchServices,
+  } = useGetCaseStudyServiceOptions();
 
   const { permissions } = usePermission();
   const canUpdate = permissions.includes(
     'update-websitemanagement-casestudies',
   );
+  const canAddCategory = permissions.includes(
+    'add-websitemanagement-casestudiescategories',
+  );
+  const canAddService = permissions.includes('add-websitemanagement-services');
+
+  useEffect(() => {
+    const handleFocus = () => {
+      refetchCategories();
+      refetchServices();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [refetchCategories, refetchServices]);
 
   const form = useForm({
     resolver: zodResolver(CaseStudySchema),
@@ -160,6 +218,7 @@ const CaseStudyEditForm = ({ caseStudy }) => {
   });
 
   const mediaRows = watch('caseStudyMedia') || [];
+  const faqs = watch('faqs') || [];
   const removeImageFlag = watch('removeImage');
   const tagsList = parseTags(watch('tags'));
   const visibleMediaIndexes = fields
@@ -213,7 +272,20 @@ const CaseStudyEditForm = ({ caseStudy }) => {
     setTagInput('');
 
     reset({
+      caseStudyCategory: caseStudy.caseStudyCategory
+        ? String(
+            typeof caseStudy.caseStudyCategory === 'object'
+              ? caseStudy.caseStudyCategory._id
+              : caseStudy.caseStudyCategory,
+          )
+        : '',
+      services: Array.isArray(caseStudy.services)
+        ? caseStudy.services.map((s) =>
+            String(s && typeof s === 'object' ? s._id : s),
+          )
+        : [],
       name: caseStudy.name || '',
+      subtitle: caseStudy.subtitle || '',
       image: null,
       removeImage: false,
       imageAlt: existingAlt || defaultAlt,
@@ -227,6 +299,15 @@ const CaseStudyEditForm = ({ caseStudy }) => {
           ? 'active'
           : 'inactive',
       caseStudyMedia: mappedMedia,
+      faqs: Array.isArray(caseStudy.faqs)
+        ? caseStudy.faqs.map((faq, idx) => ({
+            _id: faq._id ? String(faq._id) : undefined,
+            question: faq.question || '',
+            answer: faq.answer || '',
+            sequence: faq.sequence ?? idx + 1,
+            status: faq.status !== false,
+          }))
+        : [],
     });
   }, [caseStudy, reset]);
 
@@ -450,6 +531,29 @@ const CaseStudyEditForm = ({ caseStudy }) => {
     }
   };
 
+  /* ---------------- FAQs ---------------- */
+  const addFaq = () => {
+    setValue('faqs', [...faqs, emptyFaq(faqs.length + 1)], {
+      shouldDirty: true,
+    });
+  };
+
+  const updateFaq = (idx, patch) => {
+    setValue(
+      'faqs',
+      faqs.map((f, i) => (i === idx ? { ...f, ...patch } : f)),
+      { shouldValidate: true, shouldDirty: true },
+    );
+  };
+
+  const removeFaq = (idx) => {
+    setValue(
+      'faqs',
+      faqs.filter((_, i) => i !== idx),
+      { shouldValidate: true, shouldDirty: true },
+    );
+  };
+
   const handleFormError = (formErrors) => {
     if (
       formErrors.name ||
@@ -461,6 +565,8 @@ const CaseStudyEditForm = ({ caseStudy }) => {
       setCurrentTab('general');
     } else if (formErrors.caseStudyMedia) {
       setCurrentTab('media');
+    } else if (formErrors.faqs) {
+      setCurrentTab('faqs');
     }
     showErrorToast('Please fix the validation errors before submitting.');
   };
@@ -514,6 +620,20 @@ const CaseStudyEditForm = ({ caseStudy }) => {
               className="disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Media
+            </TabsTrigger>
+            <TabsTrigger
+              value="faqs"
+              disabled={
+                (watch('name') || '').trim().length < 2 ||
+                (watch('description1') || '')
+                  .replace(/<[^>]*>/g, '')
+                  .replace(/&nbsp;/gi, ' ')
+                  .trim().length === 0 ||
+                !watch('status')
+              }
+              className="disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              FAQs
             </TabsTrigger>
           </TabsList>
 
@@ -582,11 +702,63 @@ const CaseStudyEditForm = ({ caseStudy }) => {
                     </FormItem>
                   )}
                 />
+                <div className="w-full space-y-3 pt-4">
+                  <FormField
+                    control={control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          Status <span className="text-red-500">*</span>
+                        </FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                          disabled={isLoading}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="active">Active</SelectItem>
+                            <SelectItem value="inactive">Inactive</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={control}
+                    name="date"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Date</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="date"
+                            min={new Date(
+                              Date.now() -
+                                new Date().getTimezoneOffset() * 60000,
+                            )
+                              .toISOString()
+                              .split('T')[0]}
+                            {...field}
+                            disabled={isLoading}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
 
               {/* Primary Fields */}
               <div className="col-span-12 md:col-span-9 grid grid-cols-12 gap-4">
-                <div className="col-span-12 sm:col-span-6">
+                <div className="col-span-12 sm:col-span-7">
                   <FormField
                     control={control}
                     name="name"
@@ -614,7 +786,134 @@ const CaseStudyEditForm = ({ caseStudy }) => {
                   />
                 </div>
 
-                <div className="col-span-12 sm:col-span-6">
+                <div className="col-span-12 sm:col-span-5">
+                  <FormField
+                    control={control}
+                    name="caseStudyCategory"
+                    render={({ field }) => {
+                      const selectedCategoryName = categoryOptions.find(
+                        (cat) => String(cat._id) === String(field.value),
+                      )?.name;
+                      return (
+                        <FormItem>
+                          <FormLabel>Case Study Category</FormLabel>
+                          <Popover
+                            open={categoryOpen}
+                            onOpenChange={setCategoryOpen}
+                          >
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  role="combobox"
+                                  disabled={isLoading || isCategoriesLoading}
+                                  className={cn(
+                                    'w-full justify-between font-normal overflow-hidden',
+                                    !field.value && 'text-muted-foreground',
+                                  )}
+                                >
+                                  <span className="truncate flex-1 text-left">
+                                    {isCategoriesLoading
+                                      ? 'Loading categories...'
+                                      : selectedCategoryName ||
+                                        'Select Case Study Category'}
+                                  </span>
+                                  <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className="w-[300px] p-0"
+                              align="start"
+                            >
+                              <Command>
+                                <CommandInput
+                                  placeholder="Search Case Study Categories..."
+                                  className="h-9"
+                                />
+                                <CommandList>
+                                  <ScrollArea>
+                                    <CommandEmpty className="py-6 text-center text-sm">
+                                      No case study category found.
+                                    </CommandEmpty>
+                                    <CommandGroup>
+                                      {canAddCategory && (
+                                        <CommandItem
+                                          onSelect={() => {
+                                            window.open(
+                                              '/case-study-category',
+                                              '_blank',
+                                              'noopener,noreferrer',
+                                            );
+                                            setCategoryOpen(false);
+                                          }}
+                                          className="text-primary cursor-pointer"
+                                        >
+                                          <PlusCircle className="mr-2 h-4 w-4" />
+                                          Add New
+                                        </CommandItem>
+                                      )}
+                                      {categoryOptions.map((cat) => (
+                                        <CommandItem
+                                          value={cat.name}
+                                          key={cat._id}
+                                          onSelect={() => {
+                                            setValue(
+                                              'caseStudyCategory',
+                                              String(cat._id),
+                                              { shouldValidate: true },
+                                            );
+                                            setCategoryOpen(false);
+                                          }}
+                                        >
+                                          <Check
+                                            className={cn(
+                                              'mr-2 h-4 w-4 text-primary',
+                                              String(cat._id) ===
+                                                String(field.value)
+                                                ? 'opacity-100'
+                                                : 'opacity-0',
+                                            )}
+                                          />
+                                          {cat.name}
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  </ScrollArea>
+                                </CommandList>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    }}
+                  />
+                </div>
+
+                <div className="col-span-12 sm:col-span-7">
+                  <FormField
+                    control={control}
+                    name="subtitle"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Subtitle</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter subtitle"
+                            disabled={isLoading}
+                            {...field}
+                            value={field.value || ''}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="col-span-12 sm:col-span-5">
                   <FormField
                     control={control}
                     name="imageAlt"
@@ -640,56 +939,35 @@ const CaseStudyEditForm = ({ caseStudy }) => {
                     )}
                   />
                 </div>
-                <div className="col-span-12 sm:col-span-6">
-                  <FormField
-                    control={control}
-                    name="date"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Date</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="date"
-                            min={new Date(
-                              Date.now() -
-                                new Date().getTimezoneOffset() * 60000,
-                            )
-                              .toISOString()
-                              .split('T')[0]}
-                            {...field}
-                            disabled={isLoading}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
 
-                <div className="col-span-12 sm:col-span-6">
+                {/* Services (multi-select, same pattern as blog module) */}
+                <div className="col-span-12">
                   <FormField
                     control={control}
-                    name="status"
+                    name="services"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          Status <span className="text-red-500">*</span>
-                        </FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
+                        <FormLabel>Services</FormLabel>
+                        <MultiSelectCombobox
+                          options={serviceOptions}
                           value={field.value}
+                          onChange={field.onChange}
+                          getLabel={(item) => item?.title || ''}
+                          placeholder="Select Services"
+                          searchPlaceholder="Search Services..."
+                          emptyText="No service found."
+                          loading={isServicesLoading}
+                          loadingText="Loading services..."
                           disabled={isLoading}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select status" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="active">Active</SelectItem>
-                            <SelectItem value="inactive">Inactive</SelectItem>
-                          </SelectContent>
-                        </Select>
+                          canAddNew={canAddService}
+                          onAddNew={() =>
+                            window.open(
+                              '/services/add',
+                              '_blank',
+                              'noopener,noreferrer',
+                            )
+                          }
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -1086,6 +1364,181 @@ const CaseStudyEditForm = ({ caseStudy }) => {
                 type="button"
                 variant="outline"
                 onClick={() => setCurrentTab('general')}
+                disabled={isLoading}
+              >
+                Previous
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push('/casestudies')}
+                disabled={isLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => setCurrentTab('faqs')}
+                disabled={isLoading}
+              >
+                Next
+              </Button>
+            </div>
+          </TabsContent>
+
+          {/* ================= TAB 3: FAQs ================= */}
+          <TabsContent value="faqs" className="pt-4 space-y-6">
+            <div className="rounded-lg border bg-card p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-md font-medium">Case Study FAQs</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Saved in the FAQ module with type &ldquo;casestudy&rdquo;
+                    linked to this case study ID.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={addFaq}
+                  disabled={isLoading}
+                >
+                  <Plus className="mr-2 h-4 w-4" /> Add New FAQ
+                </Button>
+              </div>
+
+              {faqs.length === 0 ? (
+                <div
+                  onClick={addFaq}
+                  className="border border-dashed rounded-lg p-8 text-center text-sm text-muted-foreground cursor-pointer hover:bg-muted/30"
+                >
+                  No FAQs added yet. Click &quot;Add New FAQ&quot; to add case
+                  study FAQs.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {faqs.map((faq, idx) => {
+                    const faqErrors = form.formState.errors?.faqs?.[idx];
+                    return (
+                      <div
+                        key={faq._id || idx}
+                        className="relative rounded-lg border bg-gray-50/40 p-4 space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-muted-foreground">
+                            FAQ #{idx + 1}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-7 px-2 text-red-500 hover:bg-red-50"
+                            onClick={() => removeFaq(idx)}
+                            disabled={isLoading}
+                          >
+                            <Trash className="mr-1 h-3.5 w-3.5" /> Remove
+                          </Button>
+                        </div>
+
+                        <div className="grid grid-cols-12 gap-3">
+                          <div className="col-span-12 md:col-span-6">
+                            <FormLabel className="text-xs">
+                              Question <span className="text-red-500">*</span>
+                            </FormLabel>
+                            <Input
+                              className="mt-1 bg-white"
+                              value={faq.question}
+                              onChange={(e) =>
+                                updateFaq(idx, { question: e.target.value })
+                              }
+                              placeholder="Enter FAQ question"
+                            />
+                            {faqErrors?.question && (
+                              <p className="text-xs text-red-500 mt-0.5">
+                                {faqErrors.question.message}
+                              </p>
+                            )}
+                          </div>
+                          <div className="col-span-6 md:col-span-3">
+                            <FormLabel className="text-xs">
+                              Sequence <span className="text-red-500">*</span>
+                            </FormLabel>
+                            <Input
+                              type="number"
+                              min={1}
+                              step={1}
+                              className="mt-1 bg-white"
+                              value={faq.sequence}
+                              onKeyDown={(e) => {
+                                if (
+                                  ['.', ',', 'e', 'E', '+', '-'].includes(e.key)
+                                ) {
+                                  e.preventDefault();
+                                }
+                              }}
+                              onChange={(e) =>
+                                updateFaq(idx, {
+                                  sequence: e.target.value.replace(/\D/g, ''),
+                                })
+                              }
+                            />
+                            {faqErrors?.sequence && (
+                              <p className="text-xs text-red-500 mt-0.5">
+                                {faqErrors.sequence.message}
+                              </p>
+                            )}
+                          </div>
+                          <div className="col-span-6 md:col-span-3">
+                            <FormLabel className="text-xs">Status</FormLabel>
+                            <Select
+                              value={faq.status ? 'true' : 'false'}
+                              onValueChange={(val) =>
+                                updateFaq(idx, { status: val === 'true' })
+                              }
+                            >
+                              <SelectTrigger className="mt-1 bg-white">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="true">Active</SelectItem>
+                                <SelectItem value="false">Inactive</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="col-span-12">
+                            <FormLabel className="text-xs">
+                              Answer <span className="text-red-500">*</span>
+                            </FormLabel>
+                            <Textarea
+                              rows={3}
+                              className="mt-1 bg-white"
+                              value={faq.answer}
+                              onChange={(e) =>
+                                updateFaq(idx, { answer: e.target.value })
+                              }
+                              placeholder="Enter FAQ answer"
+                            />
+                            {faqErrors?.answer && (
+                              <p className="text-xs text-red-500 mt-0.5">
+                                {faqErrors.answer.message}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-3 border-t pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCurrentTab('media')}
                 disabled={isLoading}
               >
                 Previous

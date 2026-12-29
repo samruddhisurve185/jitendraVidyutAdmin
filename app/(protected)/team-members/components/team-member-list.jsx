@@ -166,18 +166,30 @@ const TeamMemberList = () => {
             .filter(Boolean)
             .join(' ')
             .trim();
+          const email = row.original.email?.trim() || '';
+          const phone = row.original.phone?.trim() || '';
 
           return (
             <div className="flex flex-col gap-1.5 py-1">
               <span className="text-sm font-semibold text-mono">
                 {fullName || '-'}
               </span>
-              <span className="text-sm text-muted-foreground break-all">
-                {row.original.email || '-'}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {row.original.phone || '-'}
-              </span>
+              {email || phone ? (
+                <>
+                  {email && (
+                    <span className="text-sm text-muted-foreground break-all">
+                      {email}
+                    </span>
+                  )}
+                  {phone && (
+                    <span className="text-sm text-muted-foreground">
+                      {phone}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="text-sm text-muted-foreground">-</span>
+              )}
             </div>
           );
         },
@@ -195,6 +207,18 @@ const TeamMemberList = () => {
         ),
         meta: {
           skeleton: <Skeleton className="h-4 w-28" />,
+          cellClassName: 'border-r',
+        },
+      },
+      {
+        accessorKey: 'enrollNumber',
+        header: 'Enroll Number',
+        size: 140,
+        cell: ({ row }) => (
+          <span className="text-sm">{row.original.enrollNumber || '-'}</span>
+        ),
+        meta: {
+          skeleton: <Skeleton className="h-4 w-24" />,
           cellClassName: 'border-r',
         },
       },

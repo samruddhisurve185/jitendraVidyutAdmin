@@ -17,6 +17,8 @@ const GalleryImageItemSchema = z.object({
   removed: z.boolean().optional().default(false),
 });
 
+export const MAX_GALLERY_IMAGES = 15;
+
 export const GallerySchema = z.object({
   galleryCategoryId: z
     .string()
@@ -30,6 +32,14 @@ export const GallerySchema = z.object({
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: 'Please select at least one image.',
+        });
+        return;
+      }
+
+      if (activeRows.length > MAX_GALLERY_IMAGES) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Maximum ${MAX_GALLERY_IMAGES} images are allowed at a time.`,
         });
         return;
       }

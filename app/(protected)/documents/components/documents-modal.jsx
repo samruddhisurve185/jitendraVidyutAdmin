@@ -46,12 +46,8 @@ import {
   DocumentSchema,
 } from '../schemas/documentsSchema';
 
-const ACCEPTED_FILE_EXTENSIONS = '.pdf,.doc,.docx';
-const ACCEPTED_MIME_TYPES = [
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-];
+const ACCEPTED_FILE_EXTENSIONS = '.pdf';
+const ACCEPTED_MIME_TYPES = ['application/pdf'];
 
 const ACCEPTED_IMAGE_EXTENSIONS = '.jpg,.jpeg,.png,.webp';
 const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -59,7 +55,7 @@ const ACCEPTED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const isAcceptedFile = (file) => {
   if (!file) return false;
   if (ACCEPTED_MIME_TYPES.includes(file.type)) return true;
-  return /\.(pdf|docx?)$/i.test(file.name);
+  return /\.pdf$/i.test(file.name);
 };
 
 const isAcceptedImage = (file) => {
@@ -255,9 +251,7 @@ const DocumentFormModal = ({
       if (!file) return;
 
       if (!isAcceptedFile(file)) {
-        showErrorToast(
-          'Please select a valid PDF or Word document (.pdf, .doc, .docx)',
-        );
+        showErrorToast('Only PDF files are allowed (.pdf).');
         return;
       }
 
@@ -592,117 +586,49 @@ const DocumentFormModal = ({
                       key={field.id}
                       className="border rounded-md p-4 bg-gray-50/70 space-y-3"
                     >
-                      {/* Document File Row */}
-                      <div>
-                        <FormLabel className="text-sm font-medium">
-                          Document File
-                        </FormLabel>
-                        <div className="flex items-center gap-3 mt-1.5">
-                          <div className="flex-1 min-w-0">
-                            {displayName ? (
-                              <div className="flex items-center justify-between gap-2 px-3 py-2 border rounded-md bg-white">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <FileText className="h-4 w-4 text-red-500 shrink-0" />
-                                  <span className="text-sm truncate">
-                                    {displayName}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6"
-                                    onClick={() => handleFileUpload(index)}
-                                    disabled={isLoading}
-                                    title="Replace file"
-                                  >
-                                    <Pencil className="h-3.5 w-3.5" />
-                                  </Button>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6 text-red-500 hover:text-red-700"
-                                    onClick={() => handleRemoveFile(index)}
-                                    disabled={isLoading}
-                                    title="Remove file"
-                                  >
-                                    <X className="h-3.5 w-3.5" />
-                                  </Button>
-                                </div>
-                              </div>
-                            ) : (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                className="w-full justify-start bg-white"
-                                disabled={isLoading}
-                                onClick={() => handleFileUpload(index)}
-                              >
-                                <FileText className="mr-2 h-4 w-4" />
-                                Choose PDF or Word file
-                              </Button>
-                            )}
-                          </div>
-
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            disabled={!canRemoveRows || isLoading}
-                            className="shrink-0 text-red-500 hover:text-red-700 hover:bg-red-50 disabled:text-gray-300 disabled:hover:bg-transparent"
-                            onClick={() => handleRemoveRow(index)}
-                            title={
-                              !canRemoveRows
-                                ? 'At least one row is required'
-                                : 'Remove row'
-                            }
-                          >
-                            <Trash className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Cover Image Row */}
-                      <div className="pt-2 border-t">
-                        <FormLabel className="text-sm font-medium">
-                          Cover Image
-                        </FormLabel>
-                        <div className="flex items-center gap-4 mt-1.5">
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-12 items-center">
+                        {/* LEFT: Cover Image (Testimonial style) */}
+                        <div className="md:col-span-4 flex flex-col items-center gap-2">
+                          <FormLabel className="text-sm font-medium">
+                            Cover Image
+                          </FormLabel>
                           <div className="relative">
                             <Avatar
-                              className="h-16 w-16 rounded-lg cursor-pointer"
+                              className={`h-24 w-24 rounded-lg bg-gray-100 border ${
+                                preview || isLoading ? '' : 'cursor-pointer'
+                              }`}
                               onClick={
-                                preview
+                                preview || isLoading
                                   ? undefined
                                   : () => handleCoverImageUpload(index)
                               }
                             >
-                              {preview ? (
-                                <AvatarImage
-                                  src={preview}
-                                  alt={row.imageAlt || 'Cover image'}
-                                  className="rounded-lg object-cover"
-                                />
-                              ) : (
-                                <AvatarFallback className="bg-gray-100 rounded-lg">
-                                  <Image className="h-6 w-6 text-gray-400" />
-                                </AvatarFallback>
-                              )}
+                              <AvatarImage
+                                src={preview || undefined}
+                                alt={row.imageAlt || 'Cover image'}
+                                className="rounded-lg object-cover"
+                              />
+                              <AvatarFallback className="bg-gray-100 rounded-lg">
+                                <Image className="h-9 w-9 text-gray-400" />
+                              </AvatarFallback>
                             </Avatar>
 
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="absolute -top-1 -right-1 h-6 w-6 rounded-full p-0 bg-white border"
+                              className="absolute -right-1 -top-1 h-6 w-6 rounded-full bg-white p-0 border shadow-sm"
                               onClick={
                                 preview
                                   ? () => handleRemoveCoverImage(index)
                                   : () => handleCoverImageUpload(index)
                               }
                               disabled={isLoading}
+                              aria-label={
+                                preview
+                                  ? 'Remove cover image'
+                                  : 'Upload cover image'
+                              }
                             >
                               {preview ? (
                                 <X className="h-3 w-3" />
@@ -711,8 +637,89 @@ const DocumentFormModal = ({
                               )}
                             </Button>
                           </div>
+                          <p className="text-center text-xs text-muted-foreground">
+                            Click the icon to {preview ? 'remove' : 'upload'} a
+                            photo.
+                          </p>
+                        </div>
 
-                          <div className="flex-1">
+                        {/* RIGHT: Document File & Cover Image Alt */}
+                        <div className="md:col-span-8 space-y-4">
+                          <div>
+                            <FormLabel className="text-sm font-medium">
+                              Document File
+                            </FormLabel>
+                            <div className="flex items-center gap-2 mt-1.5">
+                              <div className="flex-1 min-w-0">
+                                {displayName ? (
+                                  <div className="flex items-center justify-between gap-2 px-3 py-2 border rounded-md bg-white">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <FileText className="h-4 w-4 text-red-500 shrink-0" />
+                                      <span className="text-sm truncate">
+                                        {displayName}
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6"
+                                        onClick={() => handleFileUpload(index)}
+                                        disabled={isLoading}
+                                        title="Replace file"
+                                      >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6 text-red-500 hover:text-red-700"
+                                        onClick={() => handleRemoveFile(index)}
+                                        disabled={isLoading}
+                                        title="Remove file"
+                                      >
+                                        <X className="h-3.5 w-3.5" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full justify-start bg-white"
+                                    disabled={isLoading}
+                                    onClick={() => handleFileUpload(index)}
+                                  >
+                                    <FileText className="mr-2 h-4 w-4" />
+                                    Choose PDF file
+                                  </Button>
+                                )}
+                              </div>
+
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                disabled={!canRemoveRows || isLoading}
+                                className="shrink-0 text-red-500 hover:text-red-700 hover:bg-red-50 disabled:text-gray-300 disabled:hover:bg-transparent"
+                                onClick={() => handleRemoveRow(index)}
+                                title={
+                                  !canRemoveRows
+                                    ? 'At least one row is required'
+                                    : 'Remove row'
+                                }
+                              >
+                                <Trash className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+
+                          <div>
+                            <FormLabel className="text-sm font-medium">
+                              Cover Image Alt
+                            </FormLabel>
                             <Input
                               placeholder="Cover image alt text"
                               value={row.imageAlt || ''}
@@ -727,13 +734,8 @@ const DocumentFormModal = ({
                                 );
                               }}
                               disabled={isLoading}
-                              className="text-sm bg-white"
+                              className="mt-1.5 text-sm bg-white"
                             />
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {preview
-                                ? 'Click X to remove'
-                                : 'Click pencil to upload cover image'}
-                            </p>
                           </div>
                         </div>
                       </div>

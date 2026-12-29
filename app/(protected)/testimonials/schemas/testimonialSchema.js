@@ -28,6 +28,20 @@ export const TestimonialSchema = z
       .refine((val) => !val || val.length >= 2, {
         message: 'Location must be at least 2 characters',
       }),
+    designation: z
+      .string()
+      .trim()
+      .optional()
+      .refine((val) => !val || val.length >= 2, {
+        message: 'Designation must be at least 2 characters',
+      }),
+    companyName: z
+      .string()
+      .trim()
+      .optional()
+      .refine((val) => !val || val.length >= 2, {
+        message: 'Company name must be at least 2 characters',
+      }),
     category: z.enum(['general', 'service'], {
       errorMap: () => ({ message: 'Category is required.' }),
     }),

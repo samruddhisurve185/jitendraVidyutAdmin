@@ -5,7 +5,6 @@ import {
   useDeleteTestimonial,
   useGetTestimonials,
 } from '@/data/testimonial-api';
-import { resolveFileUrl } from '@/lib/upload';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import {
   Eye,
@@ -19,6 +18,7 @@ import {
   Trash,
   X,
 } from 'lucide-react';
+import { resolveFileUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { usePermission } from '@/hooks/use-permission';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -256,15 +256,6 @@ const TestimonialList = () => {
           </span>
         ),
         meta: { skeleton: <Skeleton className="h-4 w-32" /> },
-      },
-      {
-        accessorKey: 'location',
-        header: 'Location',
-        size: 130,
-        cell: ({ row }) => (
-          <span className="text-sm">{row.original.location || '-'}</span>
-        ),
-        meta: { skeleton: <Skeleton className="h-4 w-28" /> },
       },
       {
         accessorKey: 'comment',

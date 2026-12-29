@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { FILE_MESSAGES, FILE_SIZES } from '@/constants/fileConstants';
 import {
   useCreateTeamMember,
+  useGetTeamMemberServiceOptions,
   useUpdateTeamMember,
 } from '@/data/team-member-api';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -46,13 +47,14 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinners';
 import { TeamMemberSchema } from '../schemas/teamMemberSchema';
+import MultiSelectCombobox from '../../blogs/components/multi-select-combobox';
 
 const SummernoteEditor = dynamic(
   () => import('../../hyplapcomp/components/SummernoteEditor'),
   { ssr: false },
 );
 
-const SALUTATION_OPTIONS = ['Mr', 'Mrs', 'Miss', 'Dr'];
+const SALUTATION_OPTIONS = ['Mr', 'Mrs', 'Miss', 'Dr', 'Adv'];
 
 const TeamMemberFormModal = ({
   open,
@@ -73,6 +75,21 @@ const TeamMemberFormModal = ({
   const canUpdate = permissions.includes(
     'update-websitemanagement-teammembers',
   );
+  const canAddService = permissions.includes('add-websitemanagement-services');
+
+  const {
+    data: services = [],
+    isLoading: isServicesLoading,
+    refetch: refetchServices,
+  } = useGetTeamMemberServiceOptions();
+
+  useEffect(() => {
+    const handleFocus = () => {
+      refetchServices();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [refetchServices]);
 
   const form = useForm({
     resolver: zodResolver(TeamMemberSchema),
@@ -83,6 +100,9 @@ const TeamMemberFormModal = ({
       phone: '',
       designation: '',
       department: '',
+      enrollNumber: '',
+      customField: '',
+      services: [],
       bio: '',
       linkedinLink: '',
       othersocialMediaLink1: '',
@@ -108,6 +128,13 @@ const TeamMemberFormModal = ({
         phone: teamMember.phone || '',
         designation: teamMember.designation || '',
         department: teamMember.department || '',
+        enrollNumber: teamMember.enrollNumber || '',
+        customField: teamMember.customField || '',
+        services: Array.isArray(teamMember.services)
+          ? teamMember.services.map((s) =>
+              String(s && typeof s === 'object' ? s._id : s),
+            )
+          : [],
         bio: teamMember.bio || '',
         linkedinLink: teamMember.linkedinLink || '',
         othersocialMediaLink1: teamMember.othersocialMediaLink1 || '',
@@ -129,6 +156,9 @@ const TeamMemberFormModal = ({
         phone: '',
         designation: '',
         department: '',
+        enrollNumber: '',
+        customField: '',
+        services: [],
         bio: '',
         linkedinLink: '',
         othersocialMediaLink1: '',
@@ -399,7 +429,7 @@ const TeamMemberFormModal = ({
               </div>
             </div>
 
-            {/* Row 2: designation, department, sequence, profile image alt */}
+            {/* Row 2: designation, department, enroll number */}
             <div className="grid grid-cols-12 gap-4">
               <div className="col-span-12 sm:col-span-4">
                 <FormField
@@ -444,7 +474,31 @@ const TeamMemberFormModal = ({
                 />
               </div>
 
-              <div className="col-span-6 sm:col-span-2">
+              <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="enrollNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Enroll Number</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Enter enroll number"
+                          {...field}
+                          value={field.value || ''}
+                          disabled={isLoading}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Row 3: sequence, profile image alt */}
+            <div className="grid grid-cols-12 gap-4">
+              <div className="col-span-12 sm:col-span-4">
                 <FormField
                   control={form.control}
                   name="sequence"
@@ -483,7 +537,7 @@ const TeamMemberFormModal = ({
                 />
               </div>
 
-              <div className="col-span-6 sm:col-span-2">
+              <div className="col-span-12 sm:col-span-4">
                 <FormField
                   control={form.control}
                   name="imageAlt"
@@ -507,9 +561,66 @@ const TeamMemberFormModal = ({
                   )}
                 />
               </div>
+
+              <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="customField"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Custom Field</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Enter custom field"
+                          {...field}
+                          value={field.value || ''}
+                          disabled={isLoading}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
 
-            {/* Row 3: Social Media Links */}
+            {/* Row 4: Services (multi-select) */}
+            <div className="grid grid-cols-12 gap-4">
+              <div className="col-span-12">
+                <FormField
+                  control={form.control}
+                  name="services"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Services</FormLabel>
+                      <MultiSelectCombobox
+                        options={services}
+                        value={field.value}
+                        onChange={field.onChange}
+                        getLabel={(item) => item?.title || ''}
+                        placeholder="Select Services"
+                        searchPlaceholder="Search Services..."
+                        emptyText="No service found."
+                        loading={isServicesLoading}
+                        loadingText="Loading services..."
+                        disabled={isLoading}
+                        canAddNew={canAddService}
+                        onAddNew={() =>
+                          window.open(
+                            '/services/add',
+                            '_blank',
+                            'noopener,noreferrer',
+                          )
+                        }
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Row 5: Social Media Links */}
             <div className="grid grid-cols-12 gap-4">
               <div className="col-span-12 sm:col-span-4">
                 <FormField

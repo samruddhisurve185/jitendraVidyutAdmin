@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import {
   useCreateFaq,
   useGetFaqBlogOptions,
+  useGetFaqCaseStudyOptions,
   useGetFaqServiceOptions,
   useUpdateFaq,
 } from '@/data/faq-api';
@@ -66,6 +67,9 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
   const canAdd = permissions.includes('add-contentmanagement-faqs');
   const canAddService = permissions.includes('add-websitemanagement-services');
   const canAddBlog = permissions.includes('add-contentmanagement-blogs');
+  const canAddCaseStudy = permissions.includes(
+    'add-websitemanagement-casestudies',
+  );
 
   const form = useForm({
     resolver: zodResolver(FaqSchema),
@@ -93,37 +97,49 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
     isLoading: isBlogsLoading,
     refetch: refetchBlogs,
   } = useGetFaqBlogOptions();
+  const {
+    data: caseStudyOptions = [],
+    isLoading: isCaseStudiesLoading,
+    refetch: refetchCaseStudies,
+  } = useGetFaqCaseStudyOptions();
 
   const targetOptions =
     faqType === 'service'
       ? serviceOptions
       : faqType === 'blog'
         ? blogOptions
-        : [];
+        : faqType === 'casestudy'
+          ? caseStudyOptions
+          : [];
   const isTargetLoading =
     faqType === 'service'
       ? isServicesLoading
       : faqType === 'blog'
         ? isBlogsLoading
-        : false;
+        : faqType === 'casestudy'
+          ? isCaseStudiesLoading
+          : false;
+  const selectedTargetItem = targetOptions.find(
+    (item) => String(item._id) === String(fieldId),
+  );
   const selectedTargetName =
-    targetOptions.find((item) => String(item._id) === String(fieldId))?.title ||
-    '';
+    selectedTargetItem?.title || selectedTargetItem?.name || '';
 
   useEffect(() => {
     const handleFocus = () => {
       refetchServices();
       refetchBlogs();
+      refetchCaseStudies();
     };
     window.addEventListener('focus', handleFocus);
     return () => window.removeEventListener('focus', handleFocus);
-  }, [refetchServices, refetchBlogs]);
+  }, [refetchServices, refetchBlogs, refetchCaseStudies]);
 
   useEffect(() => {
     if (!open) return;
 
     if (isEditMode && faq) {
-      const validTypes = ['home', 'general', 'service', 'blog'];
+      const validTypes = ['home', 'general', 'service', 'blog', 'casestudy'];
       const initialFaqType = validTypes.includes(faq.type)
         ? faq.type
         : faq.isGeneral
@@ -137,7 +153,8 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
         status: faq.status ? 'active' : 'inactive',
         faqType: initialFaqType,
         fieldId:
-          ['service', 'blog'].includes(initialFaqType) && faq.fieldId
+          ['service', 'blog', 'casestudy'].includes(initialFaqType) &&
+          faq.fieldId
             ? String(faq.fieldId)
             : '',
       });
@@ -162,7 +179,7 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
         sequence: values.sequence,
         status: values.status,
         type: values.faqType,
-        fieldId: ['service', 'blog'].includes(values.faqType)
+        fieldId: ['service', 'blog', 'casestudy'].includes(values.faqType)
           ? values.fieldId || null
           : null,
       };
@@ -312,6 +329,7 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
                           <SelectItem value="general">General</SelectItem>
                           <SelectItem value="service">Service</SelectItem>
                           <SelectItem value="blog">Blog</SelectItem>
+                          <SelectItem value="casestudy">Case Study</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -320,110 +338,144 @@ const FaqFormModal = ({ open, onClose, faq, mode = 'add', resetFilters }) => {
                 />
               </div>
 
-              {(faqType === 'service' || faqType === 'blog') && (
+              {['service', 'blog', 'casestudy'].includes(faqType) && (
                 <div className="col-span-12">
                   <FormField
                     control={form.control}
                     name="fieldId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                          {faqType === 'service' ? 'Service' : 'Blog'}{' '}
-                          <span className="text-red-500">*</span>
-                        </FormLabel>
-                        <Popover open={targetOpen} onOpenChange={setTargetOpen}>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                role="combobox"
-                                disabled={isLoading || isTargetLoading}
-                                className={cn(
-                                  'w-full justify-between font-normal',
-                                  !field.value && 'text-muted-foreground',
-                                )}
-                              >
-                                {isTargetLoading
-                                  ? `Loading ${faqType === 'service' ? 'services' : 'blogs'}...`
-                                  : selectedTargetName ||
-                                    `Select ${faqType === 'service' ? 'Service' : 'Blog'}`}
-                                <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent
-                            className="w-[360px] p-0"
-                            align="start"
-                            side="bottom"
-                            sideOffset={4}
-                            avoidCollisions={false}
+                    render={({ field }) => {
+                      const labelSingular =
+                        faqType === 'service'
+                          ? 'Service'
+                          : faqType === 'blog'
+                            ? 'Blog'
+                            : 'Case Study';
+                      const labelPlural =
+                        faqType === 'service'
+                          ? 'Services'
+                          : faqType === 'blog'
+                            ? 'Blogs'
+                            : 'Case Studies';
+                      const canAddTarget =
+                        faqType === 'service'
+                          ? canAddService
+                          : faqType === 'blog'
+                            ? canAddBlog
+                            : canAddCaseStudy;
+                      const addTargetUrl =
+                        faqType === 'service'
+                          ? '/services/add'
+                          : faqType === 'blog'
+                            ? '/blogs/add'
+                            : '/casestudies/add';
+
+                      return (
+                        <FormItem>
+                          <FormLabel>
+                            {labelSingular}{' '}
+                            <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <Popover
+                            open={targetOpen}
+                            onOpenChange={setTargetOpen}
                           >
-                            <Command>
-                              <CommandInput
-                                placeholder={`Search ${faqType === 'service' ? 'Services' : 'Blogs'}...`}
-                                className="h-9"
-                              />
-                              <CommandList className="max-h-[200px] overflow-y-auto overscroll-contain">
-                                <ScrollArea>
-                                  <CommandEmpty className="py-6 text-center text-sm">
-                                    No {faqType === 'service' ? 'service' : 'blog'} found.
-                                  </CommandEmpty>
-                                  <CommandGroup>
-                                    {(faqType === 'service'
-                                      ? canAddService
-                                      : canAddBlog) && (
-                                      <CommandItem
-                                        onSelect={() => {
-                                          window.open(
-                                            faqType === 'service'
-                                              ? '/services/add'
-                                              : '/blogs/add',
-                                            '_blank',
-                                            'noopener,noreferrer',
-                                          );
-                                          setTargetOpen(false);
-                                        }}
-                                        className="text-primary cursor-pointer"
-                                      >
-                                        <PlusCircle className="mr-2 h-4 w-4" />
-                                        Add New
-                                      </CommandItem>
-                                    )}
-                                    {targetOptions.map((item) => (
-                                      <CommandItem
-                                        value={item.title}
-                                        key={item._id}
-                                        onSelect={() => {
-                                          form.setValue(
-                                            'fieldId',
-                                            String(item._id),
-                                            { shouldValidate: true },
-                                          );
-                                          setTargetOpen(false);
-                                        }}
-                                      >
-                                        <Check
-                                          className={cn(
-                                            'mr-2 h-4 w-4 text-primary',
-                                            String(item._id) ===
-                                              String(field.value)
-                                              ? 'opacity-100'
-                                              : 'opacity-0',
-                                          )}
-                                        />
-                                        {item.title}
-                                      </CommandItem>
-                                    ))}
-                                  </CommandGroup>
-                                </ScrollArea>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                      </FormItem>
-                    )}
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  role="combobox"
+                                  disabled={isLoading || isTargetLoading}
+                                  className={cn(
+                                    'w-full justify-between font-normal overflow-hidden',
+                                    !field.value && 'text-muted-foreground',
+                                  )}
+                                >
+                                  <span className="truncate">
+                                    {isTargetLoading
+                                      ? `Loading ${labelPlural.toLowerCase()}...`
+                                      : selectedTargetName ||
+                                        `Select ${labelSingular}`}
+                                  </span>
+                                  <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className="w-[360px] p-0"
+                              align="start"
+                              side="bottom"
+                              sideOffset={4}
+                              avoidCollisions={false}
+                            >
+                              <Command>
+                                <CommandInput
+                                  placeholder={`Search ${labelPlural}...`}
+                                  className="h-9"
+                                />
+                                <CommandList className="max-h-[200px] overflow-y-auto overscroll-contain">
+                                  <ScrollArea>
+                                    <CommandEmpty className="py-6 text-center text-sm">
+                                      No {labelSingular.toLowerCase()} found.
+                                    </CommandEmpty>
+                                    <CommandGroup>
+                                      {canAddTarget && (
+                                        <CommandItem
+                                          onSelect={() => {
+                                            window.open(
+                                              addTargetUrl,
+                                              '_blank',
+                                              'noopener,noreferrer',
+                                            );
+                                            setTargetOpen(false);
+                                          }}
+                                          className="text-primary cursor-pointer"
+                                        >
+                                          <PlusCircle className="mr-2 h-4 w-4" />
+                                          Add New
+                                        </CommandItem>
+                                      )}
+                                      {targetOptions.map((item) => {
+                                        const itemLabel =
+                                          item.title || item.name || '';
+                                        return (
+                                          <CommandItem
+                                            value={itemLabel}
+                                            key={item._id}
+                                            onSelect={() => {
+                                              form.setValue(
+                                                'fieldId',
+                                                String(item._id),
+                                                { shouldValidate: true },
+                                              );
+                                              setTargetOpen(false);
+                                            }}
+                                          >
+                                            <Check
+                                              className={cn(
+                                                'mr-2 h-4 w-4 text-primary shrink-0',
+                                                String(item._id) ===
+                                                  String(field.value)
+                                                  ? 'opacity-100'
+                                                  : 'opacity-0',
+                                              )}
+                                            />
+                                            <span className="truncate">
+                                              {itemLabel}
+                                            </span>
+                                          </CommandItem>
+                                        );
+                                      })}
+                                    </CommandGroup>
+                                  </ScrollArea>
+                                </CommandList>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    }}
                   />
                 </div>
               )}

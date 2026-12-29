@@ -38,6 +38,18 @@ export const useGetFaqBlogOptions = () =>
     refetchOnWindowFocus: true,
   });
 
+export const useGetFaqCaseStudyOptions = () =>
+  useQuery({
+    queryKey: ['faq-casestudy-options'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get('/case-study/get');
+      return Array.isArray(data?.data) ? data.data : [];
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+
 export const useGetFaqs = ({
   page = 1,
   limit = 10,

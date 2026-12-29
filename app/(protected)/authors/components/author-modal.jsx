@@ -48,7 +48,7 @@ const SummernoteEditor = dynamic(
   { ssr: false },
 );
 
-const SALUTATION_OPTIONS = ['Mr', 'Mrs', 'Miss', 'Dr'];
+const SALUTATION_OPTIONS = ['Mr', 'Mrs', 'Miss', 'Dr', 'Adv'];
 
 const AuthorFormModal = ({
   open,

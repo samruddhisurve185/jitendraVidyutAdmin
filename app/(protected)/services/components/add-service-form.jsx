@@ -416,7 +416,6 @@ export default function AddServiceForm() {
     const valid = await trigger([
       'title',
       'serviceCategoryId',
-      'description1',
       'serviceSectionCount',
       'status',
     ]);
@@ -477,14 +476,9 @@ export default function AddServiceForm() {
             <TabsList variant="line" size="lg">
               <TabsTrigger value="details">Service Details</TabsTrigger>
               {(() => {
-                const desc1Plain = (watch('description1') || '')
-                  .replace(/<[^>]*>/g, '')
-                  .replace(/&nbsp;/gi, ' ')
-                  .trim();
                 const isDetailsValid =
                   (serviceTitle || '').trim().length >= 2 &&
-                  Boolean(serviceCategoryId) &&
-                  desc1Plain.length > 0;
+                  Boolean(serviceCategoryId);
                 const allSectionsValid = sections.every(
                   (s) => (s?.title || '').trim().length > 0,
                 );
@@ -947,9 +941,7 @@ export default function AddServiceForm() {
                     fieldState: { error },
                   }) => (
                     <div className="space-y-2">
-                      <FormLabel>
-                        Description 1 <span className="text-red-500">*</span>
-                      </FormLabel>
+                      <FormLabel>Description 1</FormLabel>
                       <SummernoteEditor
                         id="service-add-description1"
                         placeholder="Enter Description 1"
@@ -1120,7 +1112,9 @@ export default function AddServiceForm() {
                       </div>
 
                       <div className="col-span-6 sm:col-span-3">
-                        <FormLabel>Sequence *</FormLabel>
+                        <FormLabel>
+                          Sequence <span className="text-red-500">*</span>
+                        </FormLabel>
                         <Input
                           type="number"
                           min={0}
@@ -1254,7 +1248,7 @@ export default function AddServiceForm() {
 
                               <div>
                                 <FormLabel className="text-xs">
-                                  Title *
+                                  Title <span className="text-red-500">*</span>
                                 </FormLabel>
                                 <Input
                                   className="mt-1 h-9 bg-white text-sm"
@@ -1292,7 +1286,7 @@ export default function AddServiceForm() {
                               <div className="grid grid-cols-2 gap-2">
                                 <div>
                                   <FormLabel className="text-xs">
-                                    Sequence *
+                                    Sequence <span className="text-red-500">*</span>
                                   </FormLabel>
                                   <Input
                                     type="number"
