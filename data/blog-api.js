@@ -99,6 +99,9 @@ const buildBlogPayload = async (values) => {
 
   return {
     title,
+    ...(values.slug !== undefined && values.slug.trim()
+      ? { slug: values.slug.trim() }
+      : {}),
     subtitle: values.subtitle?.trim() || '',
     blogCategory: values.blogCategory || '',
     author: values.author || null,

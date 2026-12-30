@@ -331,9 +331,7 @@ const PartnershipFormModal = ({
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        Name <span className="text-red-500">*</span>
-                      </FormLabel>
+                      <FormLabel>Name</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Enter Partnership Name"

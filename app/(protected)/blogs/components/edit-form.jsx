@@ -204,6 +204,7 @@ export default function BlogUpdateForm({ blog }) {
     resolver: zodResolver(BlogSchema),
     defaultValues: {
       title: blog?.title || '',
+      slug: blog?.slug || '',
       subtitle: blog?.subtitle || '',
       blogCategory: String(blog?.blogCategory?._id || blog?.blogCategory || ''),
       author: String(blog?.author?._id || blog?.author || ''),
@@ -664,30 +665,35 @@ export default function BlogUpdateForm({ blog }) {
 
                   <FormField
                     control={control}
-                    name="updateSlug"
+                    name="slug"
                     render={({ field }) => (
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                        <span className="text-muted-foreground">
-                          Current slug:{' '}
-                          <code className="text-foreground font-mono text-xs">
-                            {blog?.slug || '-'}
-                          </code>
-                        </span>
-                        <Checkbox
-                          id="blog-update-slug"
-                          checked={Boolean(field.value)}
-                          onCheckedChange={(checked) =>
-                            field.onChange(checked === true)
-                          }
-                          disabled={isLoading}
-                        />
-                        <label
-                          htmlFor="blog-update-slug"
-                          className="cursor-pointer select-none font-mono textt"
-                        >
-                          Update slug based on blog title
-                        </label>
-                      </div>
+                      <FormItem className="mt-4">
+                        <FormLabel>Slug</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter blog slug"
+                            disabled={isLoading}
+                            value={field.value || ''}
+                            onBlur={(e) => {
+                              const formatted = e.target.value
+                                .normalize('NFKD')
+                                .replace(/[\u0300-\u036f]/g, '')
+                                .toLowerCase()
+                                .replace(/&/g, ' and ')
+                                .trim()
+                                .replace(/[^a-z0-9]+/g, '-')
+                                .replace(/^-+|-+$/g, '');
+                              field.onChange(formatted);
+                              field.onBlur();
+                            }}
+                            onChange={(e) => field.onChange(e.target.value)}
+                            name={field.name}
+                            ref={field.ref}
+                            className="font-mono text-sm"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
                     )}
                   />
                 </div>

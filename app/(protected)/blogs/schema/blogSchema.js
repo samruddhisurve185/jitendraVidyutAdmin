@@ -77,6 +77,14 @@ export const BlogSchema = z.object({
     .trim()
     .min(2, { message: 'Title must be at least 2 characters' })
     .max(250, { message: 'Title must be at most 250 characters' }),
+  slug: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Slug must be at least 2 characters',
+    }),
   subtitle: z
     .string()
     .trim()
