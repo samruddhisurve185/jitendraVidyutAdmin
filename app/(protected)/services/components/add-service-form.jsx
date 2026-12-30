@@ -1068,13 +1068,18 @@ export default function AddServiceForm() {
                         <Input
                           className="mt-1.5"
                           value={sec.title}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            const nextTitle = e.target.value;
+                            const shouldSyncAlt =
+                              !sec.imageAlt ||
+                              sec.imageAlt === createImageAlt(sec.title);
                             updateSection(sIdx, {
-                              title: e.target.value,
-                              imageAlt:
-                                sec.imageAlt || createImageAlt(e.target.value),
-                            })
-                          }
+                              title: nextTitle,
+                              ...(shouldSyncAlt
+                                ? { imageAlt: createImageAlt(nextTitle) }
+                                : {}),
+                            });
+                          }}
                           placeholder="Enter section title"
                           disabled={isLoading}
                         />
@@ -1096,6 +1101,11 @@ export default function AddServiceForm() {
                           placeholder="Enter subtitle"
                           disabled={isLoading}
                         />
+                        {secErrors?.subtitle && (
+                          <p className="text-xs text-red-500 mt-1">
+                            {secErrors.subtitle.message}
+                          </p>
+                        )}
                       </div>
 
                       <div className="col-span-12 sm:col-span-6">
@@ -1109,6 +1119,11 @@ export default function AddServiceForm() {
                           placeholder="Auto-filled from title"
                           disabled={isLoading}
                         />
+                        {secErrors?.imageAlt && (
+                          <p className="text-xs text-red-500 mt-1">
+                            {secErrors.imageAlt.message}
+                          </p>
+                        )}
                       </div>
 
                       <div className="col-span-6 sm:col-span-3">
@@ -1253,11 +1268,21 @@ export default function AddServiceForm() {
                                 <Input
                                   className="mt-1 h-9 bg-white text-sm"
                                   value={item.title}
-                                  onChange={(e) =>
+                                  onChange={(e) => {
+                                    const nextTitle = e.target.value;
+                                    const shouldSyncAlt =
+                                      !item.imageAlt ||
+                                      item.imageAlt ===
+                                        createImageAlt(item.title);
                                     updateContentItem(sIdx, cIdx, {
-                                      title: e.target.value,
-                                    })
-                                  }
+                                      title: nextTitle,
+                                      ...(shouldSyncAlt
+                                        ? {
+                                            imageAlt: createImageAlt(nextTitle),
+                                          }
+                                        : {}),
+                                    });
+                                  }}
                                   placeholder="Item title"
                                 />
                                 {itemErrors?.title && (
@@ -1281,6 +1306,11 @@ export default function AddServiceForm() {
                                   }
                                   placeholder="Subtitle"
                                 />
+                                {itemErrors?.subtitle && (
+                                  <p className="text-xs text-red-500 mt-0.5">
+                                    {itemErrors.subtitle.message}
+                                  </p>
+                                )}
                               </div>
 
                               <div className="grid grid-cols-2 gap-2">
@@ -1341,6 +1371,11 @@ export default function AddServiceForm() {
                                   }
                                   placeholder="Auto-filled from title"
                                 />
+                                {itemErrors?.imageAlt && (
+                                  <p className="text-xs text-red-500 mt-0.5">
+                                    {itemErrors.imageAlt.message}
+                                  </p>
+                                )}
                               </div>
 
                               <div>
