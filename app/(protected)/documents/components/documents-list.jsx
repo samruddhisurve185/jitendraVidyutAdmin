@@ -220,7 +220,7 @@ const DocumentList = () => {
       },
       {
         id: 'documentFiles',
-        header: 'Files / Images',
+        header: 'Files',
         size: 140,
         cell: ({ row }) => {
           const rows = Array.isArray(row.original.documentFiles)

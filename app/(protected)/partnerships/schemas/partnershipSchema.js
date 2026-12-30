@@ -4,9 +4,15 @@ export const PartnershipSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, { message: 'Name must be at least 2 characters' })
-    .max(180, { message: 'Name must be at most 180 characters' })
-    .regex(/^[^0-9]+$/, {
+    .optional()
+    .default('')
+    .refine((val) => !val || val.length >= 2, {
+      message: 'Name must be at least 2 characters',
+    })
+    .refine((val) => !val || val.length <= 180, {
+      message: 'Name must be at most 180 characters',
+    })
+    .refine((val) => !val || /^[^0-9]+$/.test(val), {
       message: 'Name must contain only text',
     }),
   type: z.enum(['partner', 'client']),
