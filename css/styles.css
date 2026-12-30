@@ -6,7 +6,7 @@
 
 /* Tailwind Theme Customization */
 @theme {
-  --color-primary: #000000;
+  /* --color-primary uses @theme inline -> var(--primary) from config.reui.css */
   /* --color-secondary: #233C4E; */
   --color-brandLightGrey: #eef2f5;
   --color-brandYellow: #f4c756;
@@ -106,6 +106,13 @@
   }
 }
 
+/* Keep Summernote dropdowns (font size, line height, etc.) scrollable inside modals */
+.note-editor .note-toolbar .note-dropdown-menu {
+  max-height: 200px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* Metronic Components  */
 @import './components/image-input.css';
 @import './components/apexcharts.css';
@@ -113,6 +120,7 @@
 @import './components/rating.css';
 @import './components/image-input.css';
 @import './components/scrollable.css';
+@import './components/branding.css';
 
 /* Demos */
 @import './demos/demo1.css';

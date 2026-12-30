@@ -1,0 +1,79 @@
+/*
+  Branding module - colors come from CSS variables that BrandingProvider sets
+  from the active Branding record (hex codes saved by the hyplap user).
+  Fallbacks keep a white sidebar with black text when nothing is configured.
+*/
+.brand-bg {
+  background-color: var(--brand-sidebar-bg, #ffffff);
+}
+
+.brand-text {
+  color: var(--brand-sidebar-text, #000000);
+}
+
+.brand-text-muted {
+  color: color-mix(in srgb, var(--brand-sidebar-text, #000000) 65%, transparent);
+}
+
+.brand-border {
+  border-color: color-mix(in srgb,
+      var(--brand-sidebar-text, #000000) 18%,
+      transparent);
+}
+
+/* thin divider under the top header without fighting its sticky border color */
+.brand-header-line {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brand-sidebar-text, #000000) 14%, transparent);
+}
+
+.brand-menu-item {
+  color: var(--brand-sidebar-text, #000000);
+}
+
+.brand-menu-item:hover,
+.brand-menu-item[data-selected='true'] {
+  color: var(--brand-sidebar-text, #000000);
+  background-color: color-mix(in srgb,
+      var(--brand-sidebar-text, #000000) 14%,
+      transparent);
+}
+
+/* primary button on branded surface (login "Sign In"): colors inverted */
+.brand-btn {
+  background-color: var(--brand-sidebar-text, #000000);
+  color: var(--brand-sidebar-bg, #ffffff);
+}
+
+.brand-btn:hover {
+  background-color: var(--brand-sidebar-text, #000000);
+  opacity: 0.9;
+}
+
+/* clean frosted white glassmorphism login card & inputs */
+.brand-glass-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.brand-glass-input {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  color: #0f172a;
+}
+
+.brand-glass-input::placeholder {
+  color: #64748b;
+}
+
+.brand-glass-input:hover {
+  border-color: rgba(15, 23, 42, 0.35);
+}
+
+.brand-glass-input:focus {
+  background: #ffffff;
+  border-color: var(--primary, #0f172a);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #0f172a) 18%, transparent);
+}

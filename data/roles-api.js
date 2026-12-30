@@ -31,8 +31,6 @@ export const useViewRoles = ({ page = 1, limit = 10, searchQuery, panelAccessFla
         })
       }
 
-      // console.log(`/role?${params.toString()}`);
-
       const response = await axiosInstance.get(`/role?${params.toString()}`);
       return response.data;
     },
@@ -145,7 +143,7 @@ export const useUpdateRole = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>{data?.message || 'Role Updated Successfully'}</AlertTitle>
+            <AlertTitle>{data?.message || 'Updated Successfully'}</AlertTitle>
           </Alert>
         ),
         {

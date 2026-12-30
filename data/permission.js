@@ -35,7 +35,7 @@ export const useAddPermission = () => {
             <AlertIcon>
               <RiCheckboxCircleFill />
             </AlertIcon>
-            <AlertTitle>Permission Added Successfully!</AlertTitle>
+            <AlertTitle>Added Successfully!</AlertTitle>
           </Alert>
         ),
         {

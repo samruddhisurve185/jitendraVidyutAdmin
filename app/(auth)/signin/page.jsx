@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signInUser } from '@/data/auth';
@@ -14,6 +13,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
 import { useAuth } from '@/providers/auth-provider.jsx';
+import { useBranding } from '@/providers/branding-provider';
 import { Alert, AlertIcon, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -35,6 +35,7 @@ export default function Page() {
   const user = auth?.user;
   const loading = auth?.loading;
   const router = useRouter();
+  const { branding } = useBranding();
 
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState(null);
@@ -127,65 +128,30 @@ export default function Page() {
 
   if (loading || user) return null;
 
-  return (
-    <div className="relative min-h-screen w-screen overflow-hidden">
-      {/* <div className="absolute inset-0 hidden lg:flex">
-        <div className="relative w-1/2 h-full">
-          <Image
-            src="/media/signin/hero1.webp"
-            alt="Wellness workout"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
-        <div className="relative w-1/2 h-full">
-          <Image
-            src="/media/signin/hero3.webp"
-            alt="Wellness recovery"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
-      </div> */}
-
-      {/* <div className="absolute inset-0 lg:hidden">
-        <Image
-          src="/media/signin/hero1.webp"
-          alt="Wellness"
-          fill
-          className="object-cover brightness-50"
-          priority
-        />
-      </div> */}
-
-      <div className="absolute inset-0 bg-black/70" />
-
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-6">
-        <Card className="w-full max-w-sm bg-black border-0 rounded-3xl shadow-2xl">
-          <CardContent className="p-10">
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-5"
-              >
-                {/* <div className="flex justify-center mb-2">
-                  <Image
-                    src="/media/Logo/kingLogo.jpeg"
-                    alt="King Logo"
-                    width={120}
-                    height={50}
-                    priority={true}
-                    className="object-contain"
-                    unoptimized
-                  />
-                </div> */}
+  const cardElement = (
+    <Card className="w-full max-w-sm brand-glass-card rounded-3xl shadow-2xl">
+      <CardContent className="p-10">
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-5"
+          >
+            {branding.loginLogo && (
+              <div className="flex justify-center mb-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={branding.loginLogo}
+                  alt="Logo"
+                  className="max-h-16 max-w-[200px] object-contain"
+                />
+              </div>
+            )}
 
                 {/* Title */}
-                <h1 className="text-2xl font-bold text-center text-white">
+                <h1 className="text-2xl font-bold text-center text-slate-900">
                   Sign In
                 </h1>
+
                 {/* Error Message */}
                 {error && (
                   <Alert variant="destructive">
@@ -202,7 +168,7 @@ export default function Page() {
                   name="number"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-white/70">
+                      <FormLabel className="text-slate-700 font-medium">
                         Phone Number
                       </FormLabel>
                       <FormControl>
@@ -212,7 +178,7 @@ export default function Page() {
                           maxLength={10}
                           type="tel"
                           inputMode="numeric"
-                          className="bg-gray-100/90 border-0 text-black placeholder:text-gray rounded-2xl h-10"
+                          className="brand-glass-input rounded-2xl h-10 focus-visible:ring-0"
                           onChange={(e) => {
                             const value = e.target.value.replace(/\D/g, '');
                             field.onChange(value);
@@ -231,29 +197,23 @@ export default function Page() {
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex justify-between items-center">
-                        <FormLabel className="text-white/70">
+                        <FormLabel className="text-slate-700 font-medium">
                           Password
                         </FormLabel>
-                        <Link
-                          href="/reset-password"
-                          className="text-sm font-semibold text-[#ffddad]"
-                        >
-                          Forgot Password?
-                        </Link>
                       </div>
                       <div className="relative">
                         <Input
                           type={passwordVisible ? 'text' : 'password'}
                           placeholder="Enter Password"
                           {...field}
-                          className="bg-gray-100/90 border-0 text-black placeholder:text-gray rounded-2xl h-10"
+                          className="brand-glass-input rounded-2xl h-10 pr-10 focus-visible:ring-0"
                         />
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
                           onClick={() => setPasswordVisible(!passwordVisible)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-black"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:bg-transparent hover:text-slate-900"
                         >
                           {passwordVisible ? (
                             <Eye className="h-5 w-5" />
@@ -263,6 +223,16 @@ export default function Page() {
                         </Button>
                       </div>
                       <FormMessage />
+
+                      {/* Forgot Password - BELOW input, RIGHT aligned */}
+                      <div className="flex justify-end  mt-0.5">
+                        <Link
+                          href="/reset-password"
+                          className="text-sm font-medium text-primary hover:underline"
+                        >
+                          Forgot Password?
+                        </Link>
+                      </div>
                     </FormItem>
                   )}
                 />
@@ -271,7 +241,7 @@ export default function Page() {
                 <Button
                   type="submit"
                   disabled={signInMutation.isPending}
-                  className="w-full h-10 bg-white text-black font-semibold rounded-2xl hover:bg-gray-100"
+                  className="w-full h-10 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-2xl shadow-md"
                 >
                   {signInMutation.isPending ? (
                     <Spinner className="size-5 animate-spin" />
@@ -283,7 +253,27 @@ export default function Page() {
             </Form>
           </CardContent>
         </Card>
+  );
+
+  if (branding.loginBgImage) {
+    return (
+      <div className="relative min-h-screen w-full overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={branding.loginBgImage}
+          alt="Login background"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-6 md:p-8 lg:justify-end lg:pr-10 xl:pr-16 2xl:pr-24">
+          {cardElement}
+        </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="relative flex min-h-screen w-screen items-center justify-center overflow-hidden bg-black/70 px-6">
+      {cardElement}
     </div>
   );
 }

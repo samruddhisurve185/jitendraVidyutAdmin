@@ -23,6 +23,7 @@ import { PermissionGuard } from '@/components/common/permission-guard';
 import { useNotFound } from '@/hooks/use-not-found';
 import { NotFoundState } from '@/components/common/not-found-state';
 
+
 export default function EditPage() {
   const { blogId } = useParams();
   const [blog, setBlog] = useState(null);
@@ -41,8 +42,8 @@ export default function EditPage() {
         const data = await fetchBlogForUpdate(blogId);
         console.log(data);
         
-        if (data.success && data.data?.blog) {
-          setBlog(data.data?.blog);
+        if (data?.data) {
+          setBlog(data.data.blog || data.data);
         } else {
           triggerNotFound(data.message || 'This blog post does not exist or has been removed.');
         }
@@ -70,7 +71,7 @@ export default function EditPage() {
   // ─── 2. Not found ─────────────────────────────────────────────────────────
   if (notFound || !blog) {
     return (
-      <PermissionGuard permission="update-other-blogs" redirectTo="/permission-error">
+      <PermissionGuard permission="update-contentmanagement-blogs" redirectTo="/permission-error">
         <Container className="pb-3">
           <Toolbar>
             <ToolbarHeading>
@@ -111,7 +112,7 @@ export default function EditPage() {
 
   // ─── 3. Form ──────────────────────────────────────────────────────────────
   return (
-    <PermissionGuard permission="update-other-blogs" redirectTo="/permission-error">
+    <PermissionGuard permission="update-contentmanagement-blogs" redirectTo="/permission-error">
       <Container className="pb-3">
         <Toolbar>
           <ToolbarHeading>
@@ -136,7 +137,7 @@ export default function EditPage() {
         </Toolbar>
       </Container>
       <Container>
-        <BlogUpdateForm />
+        <BlogUpdateForm blog={blog} />
       </Container>
     </PermissionGuard>
   );

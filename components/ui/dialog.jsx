@@ -22,6 +22,8 @@ const dialogContentVariants = cva(
   },
 );
 
+const DialogContext = React.createContext(false);
+
 function Dialog({ ...props }) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
@@ -67,7 +69,9 @@ function DialogContent({
         className={cn(dialogContentVariants({ variant }), className)}
         {...props}
       >
-        {children}
+        <DialogContext.Provider value={true}>
+          {children}
+        </DialogContext.Provider>
         {close && (
           <DialogClose className="cursor-pointer outline-0 absolute end-5 top-5 rounded-sm opacity-60 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
             <X className="size-4" />
@@ -135,6 +139,7 @@ export {
   DialogBody,
   DialogClose,
   DialogContent,
+  DialogContext,
   DialogDescription,
   DialogFooter,
   DialogHeader,

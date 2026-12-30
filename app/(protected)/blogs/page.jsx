@@ -24,7 +24,7 @@ export const metadata = {
 export default async function page({ params }) {
   return (
     <PermissionGuard
-      permission="view-other-blogs"
+      permission="view-contentmanagement-blogs"
       redirectTo="/permission-error"
     >
       <Container className="pb-3">

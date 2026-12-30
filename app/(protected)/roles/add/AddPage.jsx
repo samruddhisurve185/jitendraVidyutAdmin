@@ -81,10 +81,7 @@ const RoleManagementSchema = z.object({
     .string()
     .trim()
     .min(2, { message: 'Role Name must be at least 2 characters' })
-    .max(50, { message: 'Role Name must be less than 50 characters' })
-    .regex(/^[a-zA-Z\s]+$/, {
-      message: 'Role Name can only contain alphabets and spaces',
-    }),
+    .max(50, { message: 'Role Name must be less than 50 characters' }),
   roleStatus: z.enum(['active', 'inactive'], {
     required_error: 'Role Status is required',
   }),

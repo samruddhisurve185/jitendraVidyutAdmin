@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FILE_MESSAGES, FILE_SIZES } from '@/constants/fileConstants';
-import { useCreateUser } from '@/data/user-api';
+import { useCreateUser, useRefetchRoles } from '@/data/user-api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RiCheckboxCircleFill, RiErrorWarningFill } from '@remixicon/react';
 import {
@@ -78,6 +78,7 @@ const AddUserModal = ({ open, resetFilters, onClose, roles = [] }) => {
   const canAdd = permissions.includes('add-usermanagement-officeusers');
 
   const createUserMutation = useCreateUser();
+  const refetchRoles = useRefetchRoles();
   const isLoading = createUserMutation.isPending;
 
   const form = useForm({
@@ -218,11 +219,23 @@ const AddUserModal = ({ open, resetFilters, onClose, roles = [] }) => {
     }
   };
 
-  const handleOpenChange = (open) => {
-    if (!open) {
+  const handleOpenChange = (isOpen) => {
+    if (!isOpen) {
       onClose();
     }
   };
+
+  useEffect(() => {
+    const handleFocus = () => {
+      refetchRoles();
+    };
+
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [refetchRoles]);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>

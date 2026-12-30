@@ -1,19 +1,37 @@
-"use client"
+'use client';
 
-import { useEffect } from "react"
-import { Dialog, DialogClose, DialogHeader, DialogTitle, DialogContent, DialogFooter } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Spinner } from "@/components/ui/spinners"
-
+import { useEffect } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
 // React Hook Form imports
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-
+import { useForm } from 'react-hook-form';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinners';
 // Zod schema import
-import { PermissionSchema } from "../schemas/permissionSchema"
+import { PermissionSchema } from '../schemas/permissionSchema';
 
 /**
  * Permission Add Modal Component
@@ -24,40 +42,45 @@ import { PermissionSchema } from "../schemas/permissionSchema"
  * @param {Function} onSubmit - Function to handle form submission
  * @param {boolean} isLoading - Loading state for form submission
  */
-const PermissionAddModal = ({ isOpen, onClose, onSubmit, isLoading, resetFilters, }) => {
-
+const PermissionAddModal = ({
+  isOpen,
+  onClose,
+  onSubmit,
+  isLoading,
+  resetFilters,
+}) => {
   // Form configuration with Zod validation
-const form = useForm({
+  const form = useForm({
     resolver: zodResolver(PermissionSchema),
     defaultValues: {
-      panelName: "",
-      displayTabName: "",
+      panelName: '',
+      displayTabName: '',
       // tabName: "",
     },
-    mode: "onChange", // Validate on change for better UX
-  })
+    mode: 'onChange', // Validate on change for better UX
+  });
 
   // Reset form when modal opens
   useEffect(() => {
     if (isOpen) {
-      form.reset()
-      form.clearErrors()
+      form.reset();
+      form.clearErrors();
     }
-  }, [isOpen, form])
+  }, [isOpen, form]);
 
   /**
    * Handle form submission
    * @param {Object} data - Form data
    */
   const handleFormSubmit = async (data) => {
-    console.log(" Form submitted with data:", data)
+    console.log(' Form submitted with data:', data);
     try {
-      await onSubmit(data)
+      await onSubmit(data);
     } catch (err) {
-      console.error(" Form submission failed:", err)
+      console.error(' Form submission failed:', err);
     }
     resetFilters();
-  }
+  };
 
   /**
    * Handle modal open/close state changes
@@ -65,10 +88,10 @@ const form = useForm({
    */
   const handleOpenChange = (open) => {
     if (!open) {
-      onClose()
-      form.reset()
+      onClose();
+      form.reset();
     }
-  }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
@@ -78,7 +101,10 @@ const form = useForm({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
+          <form
+            onSubmit={form.handleSubmit(handleFormSubmit)}
+            className="space-y-6"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
               {/* Panel Selection Field */}
               <FormField
@@ -91,7 +117,7 @@ const form = useForm({
                     </FormLabel>
                     <Select
                       onValueChange={(value) => {
-                        field.onChange(value)
+                        field.onChange(value);
                       }}
                       value={field.value}
                       disabled={isLoading}
@@ -103,10 +129,21 @@ const form = useForm({
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="Dashboard">Dashboard</SelectItem>
-                        <SelectItem value="User Management">User Management</SelectItem>
-                        <SelectItem value="General Management">General Management</SelectItem>
-                        <SelectItem value="Partner Management">Partner Management</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
+                        <SelectItem value="User Management">
+                          User Management
+                        </SelectItem>
+                        <SelectItem value="Content Management">
+                          Content Management
+                        </SelectItem>
+                        <SelectItem value="Website Management">
+                          Website Management
+                        </SelectItem>
+                        <SelectItem value="Other Management">
+                          Other Management
+                        </SelectItem>
+                        <SelectItem value="SEO Management">
+                          SEO Management
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -129,7 +166,7 @@ const form = useForm({
                         {...field}
                         disabled={isLoading}
                         onChange={(e) => {
-                          field.onChange(e)
+                          field.onChange(e);
                         }}
                       />
                     </FormControl>
@@ -165,20 +202,29 @@ const form = useForm({
 
             <DialogFooter>
               <DialogClose asChild>
-                <Button type="button" variant="outline" disabled={isLoading} className="min-w-[74px]">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isLoading}
+                  className="min-w-[74px]"
+                >
                   Cancel
                 </Button>
               </DialogClose>
-              <Button type="submit" disabled={!form.formState.isValid || isLoading} className="min-w-[74px]">
+              <Button
+                type="submit"
+                disabled={!form.formState.isValid || isLoading}
+                className="min-w-[74px]"
+              >
                 {isLoading && <Spinner className="animate-spin mr-2" />}
-                {isLoading ? "Adding..." : "Add Permission"}
+                {isLoading ? 'Adding...' : 'Add Permission'}
               </Button>
             </DialogFooter>
           </form>
         </Form>
       </DialogContent>
     </Dialog>
-  )
-}
+  );
+};
 
-export default PermissionAddModal
+export default PermissionAddModal;

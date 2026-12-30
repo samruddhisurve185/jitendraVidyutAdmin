@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FILE_MESSAGES, FILE_SIZES } from '@/constants/fileConstants';
-import { useUpdateUser } from '@/data/user-api';
+import { useRefetchRoles, useUpdateUser } from '@/data/user-api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RiErrorWarningFill } from '@remixicon/react';
 import { Check, ChevronDown, Pencil, PlusCircle, User, X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { TOASTER_POSITION } from '@/config/settings.config';
+import { resolveFileUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { usePermission } from '@/hooks/use-permission';
 import { useAuth } from '@/providers/auth-provider';
@@ -69,6 +70,7 @@ const EditUserModal = ({ open, resetFilters, onClose, user, roles = [] }) => {
   const canUpdate = permissions.includes('update-usermanagement-officeusers');
 
   const updateUserMutation = useUpdateUser();
+  const refetchRoles = useRefetchRoles();
   const isLoading = updateUserMutation.isPending;
   const { user: loggedInUser } = useAuth();
   const isEditingSelf = user && loggedInUser && user._id === loggedInUser._id;
@@ -105,10 +107,7 @@ const EditUserModal = ({ open, resetFilters, onClose, user, roles = [] }) => {
       form.reset(formValues);
 
       if (user.profileImage) {
-        const baseURL =
-          process.env.NEXT_PUBLIC_API_URL?.replace('/admin', '') ||
-          'http://localhost:8000';
-        setImagePreview(`${user.profileImage}`);
+        setImagePreview(resolveFileUrl(user.profileImage));
       } else {
         setImagePreview(null);
       }
@@ -229,12 +228,23 @@ const EditUserModal = ({ open, resetFilters, onClose, user, roles = [] }) => {
     }
   };
 
-  const handleOpenChange = (open) => {
-    if (!open) {
+  const handleOpenChange = (isOpen) => {
+    if (!isOpen) {
       onClose();
     }
   };
 
+  useEffect(() => {
+    const handleFocus = () => {
+      refetchRoles();
+    };
+
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [refetchRoles]);
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="p-4 w-full h-full overflow-y-scroll max-w-none sm:max-w-2xl sm:h-auto sm:rounded-lg sm:overflow-y-auto">

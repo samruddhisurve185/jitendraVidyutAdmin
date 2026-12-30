@@ -236,7 +236,7 @@ const PermissionList = () => {
       </CardHeading>
       <Button variant="primary" onClick={handleAddPermissionClick} disabled={isLoading}>
         <Plus className="mr-2 h-4 w-4" />
-        Add New Permission
+        Add New
       </Button>
     </CardHeader>
     )

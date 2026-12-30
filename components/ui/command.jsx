@@ -55,7 +55,7 @@ function CommandList({ className, ...props }) {
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        'max-h-[300px] overflow-y-auto overflow-x-hidden',
+        'max-h-[200px] overflow-y-auto overflow-x-hidden overscroll-contain',
         className,
       )}
       {...props}

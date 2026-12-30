@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { useTheme } from 'next-themes';
+import { resolveFileUrl } from '@/lib/upload';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -11,10 +11,12 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/providers/auth-provider';
+import { useBranding } from '@/providers/branding-provider';
 
 export function UserDropdownMenu({ trigger }) {
   const [imageError, setImageError] = useState(false);
   const { user, logout } = useAuth();
+  const { branding } = useBranding();
   const { theme, setTheme } = useTheme();
 
   if (!user) return null;
@@ -24,10 +26,7 @@ export function UserDropdownMenu({ trigger }) {
 
   const imageSrc =
     !imageError && user?.profileImage
-      ? // Ensure leading slash and avoid undefined
-        `${process.env.NEXT_PUBLIC_BASE_PATH || ''}${user.profileImage}`.startsWith('/')
-        ? `${process.env.NEXT_PUBLIC_BASE_PATH || ''}${user.profileImage}`
-        : `/${user.profileImage}`
+      ? resolveFileUrl(user.profileImage)
       : '';
 
   const userLogout = async () => {
@@ -41,16 +40,20 @@ export function UserDropdownMenu({ trigger }) {
         <div className="flex items-center justify-between p-2">
           <div className="flex items-center gap-2 w-full">
             {imageSrc ? (
-              <Image
+              <img
                 src={imageSrc}
                 alt={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`}
                 width={36}
                 height={36}
-                className="rounded-full border border-border object-cover h-9 w-9"
+                className="rounded-full border-2 object-cover h-9 w-9"
+                style={{ borderColor: 'var(--brand-sidebar-text, #000000)' }}
                 onError={() => setImageError(true)}
               />
-            ) : (
-              <div className="w-9 h-9 rounded-full border border-border p-1 flex items-center justify-center bg-primary text-white">
+            ) :  (
+              <div
+                className="w-9 h-9 rounded-full border-2 p-1 flex items-center justify-center bg-primary text-primary-foreground"
+                style={{ borderColor: 'var(--brand-sidebar-text, #000000)' }}
+              >
                 {initials || 'KZ'}
               </div>
             )}
