@@ -111,6 +111,7 @@ const EditUserModal = ({ open, resetFilters, onClose, user, roles = [] }) => {
       } else {
         setImagePreview(null);
       }
+      refetchRoles();
     }
   }, [open, user, form]);
 
@@ -435,7 +436,13 @@ const EditUserModal = ({ open, resetFilters, onClose, user, roles = [] }) => {
                       <FormLabel>
                         Role <span className="text-red-500">*</span>
                       </FormLabel>
-                      <Popover open={roleOpen} onOpenChange={setRoleOpen}>
+                      <Popover
+                        open={roleOpen}
+                        onOpenChange={(isOpen) => {
+                          setRoleOpen(isOpen);
+                          if (isOpen) refetchRoles();
+                        }}
+                      >
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
@@ -456,56 +463,56 @@ const EditUserModal = ({ open, resetFilters, onClose, user, roles = [] }) => {
                           </FormControl>
                         </PopoverTrigger>
                         <PopoverContent
-                          className="w-[300px] p-0"
+                          className="w-[var(--radix-popover-trigger-width)] min-w-[260px] p-0"
                           align="start"
-                          side="bottom"
+                          side="top"
                           sideOffset={4}
+                          avoidCollisions={true}
+                          collisionPadding={16}
                         >
                           <Command>
                             <CommandInput
                               placeholder="Search Roles..."
                               className="h-9"
                             />
-                            <CommandList>
-                              <ScrollArea>
-                                <CommandEmpty className="py-6 text-center text-sm">
-                                  No role found.
-                                </CommandEmpty>
-                                <CommandGroup>
+                            <CommandList className="max-h-56 overflow-y-auto">
+                              <CommandEmpty className="py-6 text-center text-sm">
+                                No role found.
+                              </CommandEmpty>
+                              <CommandGroup>
+                                <CommandItem
+                                  onSelect={() => {
+                                    handleAddRole();
+                                    setRoleOpen(false);
+                                  }}
+                                  className="text-primary cursor-pointer"
+                                >
+                                  <PlusCircle className="mr-2 h-4 w-4" />
+                                  Add New
+                                </CommandItem>
+                                {roles.map((role) => (
                                   <CommandItem
+                                    value={role.name}
+                                    key={role._id}
                                     onSelect={() => {
-                                      handleAddRole();
+                                      form.setValue('roleId', role._id, {
+                                        shouldValidate: true,
+                                      });
                                       setRoleOpen(false);
                                     }}
-                                    className="text-primary cursor-pointer"
                                   >
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    Add New
+                                    <Check
+                                      className={cn(
+                                        'mr-2 h-4 w-4 text-primary',
+                                        role._id === field.value
+                                          ? 'opacity-100'
+                                          : 'opacity-0',
+                                      )}
+                                    />
+                                    {role.name}
                                   </CommandItem>
-                                  {roles.map((role) => (
-                                    <CommandItem
-                                      value={role.name}
-                                      key={role._id}
-                                      onSelect={() => {
-                                        form.setValue('roleId', role._id, {
-                                          shouldValidate: true,
-                                        });
-                                        setRoleOpen(false);
-                                      }}
-                                    >
-                                      <Check
-                                        className={cn(
-                                          'mr-2 h-4 w-4 text-primary',
-                                          role._id === field.value
-                                            ? 'opacity-100'
-                                            : 'opacity-0',
-                                        )}
-                                      />
-                                      {role.name}
-                                    </CommandItem>
-                                  ))}
-                                </CommandGroup>
-                              </ScrollArea>
+                                ))}
+                              </CommandGroup>
                             </CommandList>
                             <CommandSeparator />
                           </Command>

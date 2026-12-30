@@ -76,6 +76,7 @@ export const useDeleteRole = () => {
       );
       queryClient.invalidateQueries({ queryKey: ["viewUpdateRoles"] });
       queryClient.invalidateQueries({ queryKey: ["viewRoles"] });
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
     },
     onError: (error, variables) => {
       // 'variables' here is the roleId that was attempted to be deleted
@@ -112,6 +113,7 @@ export const useCreateRole = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["viewRoles"] });
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
     },
   })
 }
@@ -153,6 +155,7 @@ export const useUpdateRole = () => {
 
       queryClient.invalidateQueries({ queryKey: ["viewUpdateRoles"] });
       queryClient.invalidateQueries({ queryKey: ["viewRoles"] });
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
     },
     onError: (error, variables) => {
       // console.error('Failed to update role:', error);
@@ -174,6 +177,7 @@ export const useUpdateRole = () => {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["viewUpdateRoles"] });
       queryClient.invalidateQueries({ queryKey: ["viewRoles"] });
+      queryClient.invalidateQueries({ queryKey: ["roles"] });
     }
   })
 };
