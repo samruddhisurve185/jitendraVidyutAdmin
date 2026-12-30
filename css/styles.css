@@ -1,0 +1,122 @@
+/* Tailwind Core */
+@import 'tailwindcss';
+
+/* ReUI Configs */
+@import './config.reui.css';
+
+/* Tailwind Theme Customization */
+@theme {
+  --color-primary: #000000;
+  /* --color-secondary: #233C4E; */
+  --color-brandLightGrey: #eef2f5;
+  --color-brandYellow: #f4c756;
+  --color-brandSlate: #5f717c;
+  --color-brandDarkSlate: #122439;
+
+  /* brand black color */
+  --color-flame: #000000;
+
+  --color-flame-50: #f8fafc;
+  --color-flame-100: #f1f5f9;
+  --color-flame-200: #e2e8f0;
+  --color-flame-300: #cbd5e1;
+  --color-flame-400: #94a3b8;
+  --color-flame-500: #64748b;
+  --color-flame-600: #475569;
+  --color-flame-700: #334155;
+  --color-flame-800: #1e293b;
+  --color-flame-900: #0f172a;
+  --color-flame-950: #020617;
+
+  /* --color-flame: #31339f;
+  --color-flame-50: #f1f2fb;
+  --color-flame-100: #dcdff6;
+  --color-flame-200: #b9bdf0;
+  --color-flame-300: #969beb;
+  --color-flame-400: #6f75e0;
+  --color-flame-500: #31339f;
+  --color-flame-600: #2c2e8f;
+  --color-flame-700: #26287a;
+  --color-flame-800: #1f2163;
+  --color-flame-900: #17194a;
+  --color-flame-950: #0e1030; */
+
+  /* brand dark blue color */
+  --color-deepSea: #233c4e;
+  --color-deepSea-50: #6c9bbd;
+  --color-deepSea-100: #5e91b7;
+  --color-deepSea-200: #497da2;
+  --color-deepSea-300: #3c6786;
+  --color-deepSea-400: #30526a;
+  --color-deepSea-500: #233c4e;
+  --color-deepSea-600: #121e27;
+  --color-deepSea-700: #080e12;
+  --color-deepSea-800: #020304;
+  --color-deepSea-900: #000000;
+  --color-deepSea-950: #000000;
+
+  /* secondary colors palette */
+  --color-black: #000000;
+  --color-cloud: #eef2f5;
+  --color-sunflower: #f4c756;
+  --color-stone: #5f717c;
+  --color-night: #122439;
+
+  /* Custom Status Colors */
+  --color-onGoing: #2196f3;
+  /* Vibrant Blue: For active, in-progress items */
+  --color-status-onHold: #9e9e9e;
+  /* Neutral Gray: For paused or waiting states */
+  --color-status-replacementRequested: #03a9f4;
+  /* Light Blue: For requests initiated or pending action */
+  --color-status-replacementClosed: #4caf50;
+  /* Standard Green: For completed or resolved replacements */
+  --color-status-closed-adminFault: #d32f2f;
+  /* Darker Red: For closures due to internal system/admin issues */
+  --color-status-closed-clientFault: #ff9800;
+}
+
+/** Global Styles **/
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  *:focus-visible {
+    @apply outline-ring rounded-xs shadow-none outline-2 outline-offset-3 transition-none!;
+  }
+
+  /* Apply a default transition to common interactive elements */
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    @apply transition-all duration-300 ease-in-out;
+  }
+}
+
+@layer utilities {
+  .note-editable ul {
+    @apply list-disc pl-6;
+  }
+
+  .note-editable ol {
+    @apply list-decimal pl-6;
+  }
+}
+
+/* Metronic Components  */
+@import './components/image-input.css';
+@import './components/apexcharts.css';
+@import './components/leaflet.css';
+@import './components/rating.css';
+@import './components/image-input.css';
+@import './components/scrollable.css';
+
+/* Demos */
+@import './demos/demo1.css';
+
+/** Dark/Light Theme Variant **/
+@custom-variant dark (&:is(.dark *));
+@custom-variant light (&:not(.dark *));

@@ -1,0 +1,108 @@
+/* Tailwind Core */
+@import 'tailwindcss';
+
+/* ReUI Configs */
+@import './config.reui.css';
+
+/* Tailwind Theme Customization */
+@theme {
+  --color-primary: #FF5722;
+  /* --color-secondary: #233C4E; */
+  --color-brandLightGrey: #EEF2F5;
+  --color-brandYellow: #F4C756;
+  --color-brandSlate: #5F717C;
+  --color-brandDarkSlate: #122439;
+
+   /* brand orange color */
+  --color-flame: #FF5722;
+  --color-flame-50: #FFF4ED;
+  --color-flame-100: #FFE6D4;
+  --color-flame-200: #FFC8A8;
+  --color-flame-300: #FFA270;
+  --color-flame-400: #FF6F37;
+  --color-flame-500: #FF5722;
+  --color-flame-600: #F02E06;
+  --color-flame-700: #C71E07;
+  --color-flame-800: #9E1A0E;
+  --color-flame-900: #7F190F;
+  --color-flame-950: #450805;
+
+  /* brand dark blue color */
+  --color-deepSea: #233C4E;
+  --color-deepSea-50: #6C9BBD;
+  --color-deepSea-100: #5E91B7;
+  --color-deepSea-200: #497DA2;
+  --color-deepSea-300: #3C6786;
+  --color-deepSea-400: #30526A;
+  --color-deepSea-500: #233C4E;
+  --color-deepSea-600: #121E27;
+  --color-deepSea-700: #080E12;
+  --color-deepSea-800: #020304;
+  --color-deepSea-900: #000000;
+  --color-deepSea-950: #000000;
+
+  /* secondary colors palette */
+  --color-black: #000000;
+  --color-cloud: #EEF2F5;
+  --color-sunflower: #F4C756;
+  --color-stone: #5F717C;
+  --color-night: #122439;
+
+  /* Custom Status Colors */
+  --color-onGoing: #2196F3;
+  /* Vibrant Blue: For active, in-progress items */
+  --color-status-onHold: #9E9E9E;
+  /* Neutral Gray: For paused or waiting states */
+  --color-status-replacementRequested: #03A9F4;
+  /* Light Blue: For requests initiated or pending action */
+  --color-status-replacementClosed: #4CAF50;
+  /* Standard Green: For completed or resolved replacements */
+  --color-status-closed-adminFault: #D32F2F;
+  /* Darker Red: For closures due to internal system/admin issues */
+  --color-status-closed-clientFault: #FF9800;
+}
+
+/** Global Styles **/
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  *:focus-visible {
+    @apply outline-ring rounded-xs shadow-none outline-2 outline-offset-3 transition-none!;
+  }
+
+  /* Apply a default transition to common interactive elements */
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    @apply transition-all duration-300 ease-in-out;
+  }
+}
+
+@layer utilities {
+  .note-editable ul {
+    @apply list-disc pl-6;
+  }
+
+  .note-editable ol {
+    @apply list-decimal pl-6;
+  }
+}
+
+/* Metronic Components  */
+@import './components/image-input.css';
+@import './components/apexcharts.css';
+@import './components/leaflet.css';
+@import './components/rating.css';
+@import './components/image-input.css';
+@import './components/scrollable.css';
+
+/* Demos */
+@import './demos/demo1.css';
+
+/** Dark/Light Theme Variant **/
+@custom-variant dark (&:is(.dark *));
+@custom-variant light (&:not(.dark *));
