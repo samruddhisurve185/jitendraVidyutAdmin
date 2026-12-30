@@ -236,7 +236,7 @@ const DocumentList = () => {
                 {fileCount} {fileCount === 1 ? 'File' : 'Files'} · {imageCount}{' '}
                 {imageCount === 1 ? 'Image' : 'Images'}
               </span> */}
-              {firstFile && (
+              {firstFile ? (
                 <a
                   href={resolveFileUrl(firstFile) || '#'}
                   target="_blank"
@@ -246,6 +246,8 @@ const DocumentList = () => {
                   <FileText className="h-3 w-3" />
                   View File
                 </a>
+              ) : (
+                <span className="text-muted-foreground">-</span>
               )}
             </div>
           );
